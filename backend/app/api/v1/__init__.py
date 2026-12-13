@@ -11,9 +11,11 @@ from app.api.v1 import (
     invite_accept,
     invites,
     me,
+    org_uploads,
     orgs,
     platform_elections,
     platform_orgs,
+    uploads,
 )
 
 api_router = APIRouter(prefix="/api/v1")
@@ -28,3 +30,5 @@ api_router.include_router(invites.router)
 api_router.include_router(invite_accept.router)
 api_router.include_router(devices.router)
 api_router.include_router(assignments.router)
+api_router.include_router(uploads.router)
+api_router.include_router(org_uploads.router)

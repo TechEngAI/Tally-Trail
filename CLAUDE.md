@@ -41,12 +41,13 @@ If two sources disagree, **stop and report the conflict**. Do not pick one silen
 | Area | Choice |
 | --- | --- |
 | Language | Python 3.12 |
-| API | FastAPI, Uvicorn |
+| API | FastAPI, Uvicorn, python-multipart (multipart uploads) |
 | Database | PostgreSQL 16, SQLAlchemy 2.0 **async** + asyncpg, Alembic |
 | Validation | Pydantic v2, pydantic-settings |
 | Auth | argon2-cffi (Argon2id), PyJWT (HS256 access tokens) |
 | Crypto | `cryptography` (Ed25519 server keys, ECDSA P-256 verification) |
 | Images | Pillow, imagehash |
+| HTTP client | httpx (OCR providers; also used by tests) |
 | Tests | pytest, pytest-asyncio, httpx `AsyncClient`, real Postgres (no DB mocks) |
 | Tooling | uv, ruff (lint + format), mypy (strict on `app/`) |
 | Infra | Docker Compose |
@@ -121,7 +122,7 @@ inside the same transaction. If the ledger write fails, the whole action rolls b
 **Exemptions (no ledger entry):** session-token housekeeping (`/auth/refresh`, `/auth/logout`),
 failed logins (they are rate-limit counters, not decisions), rate-limit counter writes, lazy invite
 expiry (derived from `expires_at`), job-queue bookkeeping (claim, retry, done — the handlers record
-their own decisions), and operator seed commands (`load-units`, `create-platform-admin`). `LOGIN` on success **is** recorded.
+their own decisions), rebuilding the `unit_summaries` cache (derived from flags that are recorded), and operator seed commands (`load-units`, `create-platform-admin`). `LOGIN` on success **is** recorded.
 
 ## 9. Testing rules
 

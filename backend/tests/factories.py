@@ -154,10 +154,13 @@ async def make_assignment(
     return assignment
 
 
-async def make_device(user: User, fingerprint: str | None = None) -> Device:
+async def make_device(
+    user: User, fingerprint: str | None = None, public_key_jwk: dict[str, str] | None = None
+) -> Device:
+    """A device row; pass a real JWK and its thumbprint when signatures must verify."""
     device = Device(
         user_id=user.id,
-        public_key_jwk={"kty": "EC", "crv": "P-256", "x": "x", "y": "y"},
+        public_key_jwk=public_key_jwk or {"kty": "EC", "crv": "P-256", "x": "x", "y": "y"},
         key_fingerprint=fingerprint or secrets.token_urlsafe(32),
     )
     await _save(device)
