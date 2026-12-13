@@ -1,0 +1,23 @@
+{
+  "invite": {
+    "id": "7b6a5c4d-3e2f-4a1b-9c8d-7e6f5a4b3c99",
+    "org_id": "0b8f4e2c-6a1d-4f7e-9c3b-2d5a8e1f0c44",
+    "election_id": "e3d2c1b0-a9f8-4e7d-8c6b-5a4f3e2d1c77",
+    "role": "OFFICER",
+    "invitee_name": "Amina Bello",
+    "invitee_email": null,
+    "invitee_phone": "+2348030000001",
+    "pu_id": "SIM-00012",
+    "status": "APPROVED",
+    "proposed_by": "ADM-77b2e0",
+    "approved_by": "ADM-e19b42",
+    "approved_at": "2026-12-10T22:30:18.004127Z",
+    "is_post_freeze": false,
+    "reason": null,
+    "expires_at": "2026-12-12T22:00:00.000000Z",
+    "accepted_by": null,
+    "accepted_at": null,
+    "created_at": "2026-12-10T22:00:00.000000Z"
+  },
+  "one_time_code": "TT-7KQ2-M9XD-4RPA"
+}

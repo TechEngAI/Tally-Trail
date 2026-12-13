@@ -1,0 +1,25 @@
+{
+  "upload": {
+    "id": "3c2b1a09-8f7e-4d6c-9b5a-4f3e2d1c0b11",
+    "pu_id": "SIM-00012",
+    "source": "INEC",
+    "status": "QUEUED",
+    "is_late": false,
+    "server_received_at": "2026-12-14T13:52:10.482113Z"
+  },
+  "receipt": {
+    "receipt": {
+      "upload_id": "3c2b1a09-8f7e-4d6c-9b5a-4f3e2d1c0b11",
+      "election_id": "e3d2c1b0-a9f8-4e7d-8c6b-5a4f3e2d1c77",
+      "pu_id": "SIM-00012",
+      "image_sha256": "b41e0e35ed0adeeab67888116e9ba39e54b6685a83715a9c7894861981e5d8a8",
+      "client_capture_id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c22",
+      "uploader": "OFF-3a9c1f",
+      "server_received_at": "2026-12-14T13:52:10.482113Z",
+      "ledger_seq": 1842,
+      "ledger_entry_hash": "9469eaca84e93bde4fe082f1aaad669fb8bdc10681a7760a4d9e105539fdc1cd"
+    },
+    "key_id": "srv-2026-12",
+    "server_signature": "5jRBIgZy6mBfanJRAmsojOM19Y9r64xgvDdEDlTfLlnPo6wS3C0jHLA0_1p7DJ-Bh1AH4rVpDAzeA1j8bp3lDA"
+  }
+}

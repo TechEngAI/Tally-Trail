@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "pu_id": "SIM-00012",
+      "state": "Benue",
+      "lga": "Benue LGA-1",
+      "ward": "Benue L1-W3",
+      "copies": {
+        "INEC": 1,
+        "PARTY": 2,
+        "OBSERVER": 1,
+        "IREV_MOCK": 1
+      },
+      "closed": true,
+      "revealed": true,
+      "status": "DISCREPANCY",
+      "witness_count": 2,
+      "flag_count": 3
+    },
+    {
+      "pu_id": "SIM-00043",
+      "state": "Benue",
+      "lga": "Benue LGA-2",
+      "ward": "Benue L2-W1",
+      "copies": {
+        "INEC": 1,
+        "PARTY": 1,
+        "OBSERVER": 0,
+        "IREV_MOCK": 0
+      },
+      "closed": false,
+      "revealed": false,
+      "status": "OPEN",
+      "witness_count": null,
+      "flag_count": null
+    }
+  ],
+  "next_cursor": "eyJwdV9pZCI6IlNJTS0wMDA0MyJ9"
+}

@@ -1,0 +1,11 @@
+{
+  "_comment": "Same body as login. A 6-digit secret gives the OFFICER user, anything else the ORG_ADMIN user (from get_me.json).",
+  "body": {
+    "access_token": null,
+    "token_type": "Bearer",
+    "expires_in": 900,
+    "refresh_token": null,
+    "refresh_expires_in": 604800,
+    "user": null
+  }
+}

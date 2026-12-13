@@ -1,0 +1,151 @@
+{
+  "id": "3c2b1a09-8f7e-4d6c-9b5a-4f3e2d1c0b11",
+  "pu_id": "SIM-00012",
+  "source": "INEC",
+  "uploader": "OFF-3a9c1f",
+  "status": "EXTRACTED",
+  "is_late": false,
+  "server_received_at": "2026-12-14T13:52:10.482113Z",
+  "device_time": "2026-12-14T13:40:01.000000Z",
+  "image_sha256": "b41e0e35ed0adeeab67888116e9ba39e54b6685a83715a9c7894861981e5d8a8",
+  "image_url": "/api/v1/uploads/3c2b1a09-8f7e-4d6c-9b5a-4f3e2d1c0b11/image?token=mock-image-token",
+  "typed": {
+    "pu_code": "SIM-00012",
+    "accredited": 300,
+    "total_valid": 292,
+    "rejected": 8,
+    "total_cast": 300
+  },
+  "fields": [
+    {
+      "field": "pu_code",
+      "read1": "SIM-00012",
+      "read2": "SIM-00012",
+      "words": null,
+      "typed": "SIM-00012",
+      "final": "SIM-00012",
+      "confidence": "HIGH",
+      "verified": true
+    },
+    {
+      "field": "registered",
+      "read1": 718,
+      "read2": 718,
+      "words": 718,
+      "typed": null,
+      "final": 718,
+      "confidence": "HIGH",
+      "verified": true
+    },
+    {
+      "field": "accredited",
+      "read1": 300,
+      "read2": 300,
+      "words": 300,
+      "typed": 300,
+      "final": 300,
+      "confidence": "HIGH",
+      "verified": true
+    },
+    {
+      "field": "votes_A",
+      "read1": 63,
+      "read2": 63,
+      "words": 63,
+      "typed": null,
+      "final": 63,
+      "confidence": "HIGH",
+      "verified": true
+    },
+    {
+      "field": "votes_B",
+      "read1": 101,
+      "read2": 101,
+      "words": 101,
+      "typed": null,
+      "final": 101,
+      "confidence": "HIGH",
+      "verified": true
+    },
+    {
+      "field": "votes_C",
+      "read1": 88,
+      "read2": 88,
+      "words": 88,
+      "typed": null,
+      "final": 88,
+      "confidence": "HIGH",
+      "verified": true
+    },
+    {
+      "field": "votes_D",
+      "read1": 25,
+      "read2": 25,
+      "words": 25,
+      "typed": null,
+      "final": 25,
+      "confidence": "HIGH",
+      "verified": true
+    },
+    {
+      "field": "votes_E",
+      "read1": 15,
+      "read2": 15,
+      "words": 15,
+      "typed": null,
+      "final": 15,
+      "confidence": "HIGH",
+      "verified": true
+    },
+    {
+      "field": "rejected",
+      "read1": 8,
+      "read2": 8,
+      "words": 8,
+      "typed": 8,
+      "final": 8,
+      "confidence": "HIGH",
+      "verified": true
+    },
+    {
+      "field": "total_valid",
+      "read1": 292,
+      "read2": 292,
+      "words": 292,
+      "typed": 292,
+      "final": 292,
+      "confidence": "HIGH",
+      "verified": true
+    },
+    {
+      "field": "total_cast",
+      "read1": 300,
+      "read2": 300,
+      "words": 300,
+      "typed": 300,
+      "final": 300,
+      "confidence": "HIGH",
+      "verified": true
+    }
+  ],
+  "flags": [
+    {
+      "id": "c1d2e3f4-a5b6-4c7d-9e8f-0a1b2c3d4e5f",
+      "pu_id": "SIM-00012",
+      "upload_id": "3c2b1a09-8f7e-4d6c-9b5a-4f3e2d1c0b11",
+      "check_code": "ROUND_NUMBERS",
+      "rule_version": "1.0.0",
+      "severity": "LOW",
+      "status": "OPEN",
+      "explanation": "Accredited voters (300) and total votes cast (300) are both round numbers.",
+      "benign_causes": [
+        "Turnout happened to land on a round number"
+      ],
+      "details": {
+        "accredited": 300,
+        "total_cast": 300
+      },
+      "created_at": "2026-12-14T13:53:41.204118Z"
+    }
+  ]
+}

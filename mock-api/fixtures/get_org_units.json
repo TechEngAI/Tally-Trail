@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "unit": {
+        "pu_id": "SIM-00012",
+        "zone": "North Central",
+        "state": "Benue",
+        "lga": "Benue LGA-1",
+        "ward": "Benue L1-W3",
+        "settlement": "rural",
+        "registered_voters": 718,
+        "network_coverage": "2G"
+      },
+      "assignment": {
+        "pseudonym": "OFF-3a9c1f",
+        "display_name": "Amina Bello",
+        "assigned_at": "2026-12-10T08:00:00.000000Z",
+        "is_post_freeze": false
+      },
+      "my_upload_count": 1,
+      "my_flag_count": 2,
+      "closed": true,
+      "revealed": false
+    },
+    {
+      "unit": {
+        "pu_id": "SIM-00043",
+        "zone": "North Central",
+        "state": "Benue",
+        "lga": "Benue LGA-2",
+        "ward": "Benue L2-W1",
+        "settlement": "urban",
+        "registered_voters": 1204,
+        "network_coverage": "4G"
+      },
+      "assignment": null,
+      "my_upload_count": 0,
+      "my_flag_count": 0,
+      "closed": false,
+      "revealed": false
+    }
+  ],
+  "next_cursor": null
+}

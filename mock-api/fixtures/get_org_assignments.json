@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "id": "a1f0c9e8-7d6b-4a5c-9e3f-2b1d0c8a7e66",
+      "pu_id": "SIM-00012",
+      "unit": {
+        "pu_id": "SIM-00012",
+        "zone": "North Central",
+        "state": "Benue",
+        "lga": "Benue LGA-1",
+        "ward": "Benue L1-W3",
+        "settlement": "rural",
+        "registered_voters": 718,
+        "network_coverage": "2G"
+      },
+      "user": {
+        "pseudonym": "OFF-3a9c1f",
+        "display_name": "Amina Bello",
+        "phone": "+2348030000001",
+        "email": null
+      },
+      "is_post_freeze": false,
+      "assigned_at": "2026-12-10T08:00:00.000000Z",
+      "revoked_at": null
+    }
+  ],
+  "next_cursor": null
+}

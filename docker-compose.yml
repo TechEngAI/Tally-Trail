@@ -1,0 +1,75 @@
+name: tallytrail
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      # Host port 5433 avoids clashing with a native Postgres on 5432.
+      # Containers still connect to db:5432.
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d tallytrail"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+      target: runtime
+    env_file: .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./storage:/app/storage
+
+  worker:
+    build:
+      context: ./backend
+      target: runtime
+    command: ["python", "-m", "app.worker.runner"]
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./storage:/app/storage
+
+  mock-irev:
+    build: ./mock-irev
+    ports:
+      - "8100:8100"
+
+  # Throwaway mock of the API for web/mobile work: docker compose --profile mock up mock-api
+  mock-api:
+    build: ./mock-api
+    profiles: ["mock"]
+    ports:
+      - "8090:8090"
+
+  # Test runner (backend image with dev dependencies): make test
+  api-test:
+    build:
+      context: ./backend
+      target: dev
+    profiles: ["test"]
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./data:/data:ro
+      - ./docs:/docs:ro
+      - ./.env.example:/.env.example:ro
+
+volumes:
+  pgdata:

@@ -1,0 +1,17 @@
+[project]
+name = "tallytrail-mock-irev"
+version = "0.1.0"
+description = "Mock IReV service serving synthetic INEC result-sheet copies (filled in by BE-19)."
+requires-python = ">=3.12,<3.13"
+license = "Apache-2.0"
+dependencies = [
+  "fastapi~=0.168.0",
+  "uvicorn[standard]~=0.56.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

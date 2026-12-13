@@ -1,0 +1,9 @@
+{
+  "id": "e3d2c1b0-a9f8-4e7d-8c6b-5a4f3e2d1c77",
+  "name": "Demo Governorship Election 2026",
+  "polls_open_at": "2026-12-14T07:30:00.000000Z",
+  "polls_close_at": "2026-12-14T13:30:00.000000Z",
+  "roster_freeze_at": "2026-12-12T07:30:00.000000Z",
+  "auto_reveal_after_hours": 24,
+  "phase": "FROZEN"
+}

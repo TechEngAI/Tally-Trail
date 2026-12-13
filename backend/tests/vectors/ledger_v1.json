@@ -1,0 +1,99 @@
+{
+  "description": "TallyTrail ledger test vector: three entries signed with the TEST seed (not a production key), and the RFC 6962-style Merkle root and proofs over their entry hashes.",
+  "entries": [
+    {
+      "actor": "OFF-3a9c1f",
+      "created_at": "2026-12-14T09:15:02.123456Z",
+      "entry_hash": "aa32256a5f4d56bb6aefabaaa74d81a7ec231db946eef07f6f626ab352bb0ab6",
+      "event_type": "LOGIN",
+      "key_id": "srv-test",
+      "payload": {
+        "user": "OFF-3a9c1f"
+      },
+      "payload_sha256": "ea8e8700ea06f996022feb5d2c96f30de28584da7e8914d8e593d3e3b66deb1a",
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "seq": 1,
+      "server_sig": "oTFyB511MA-f38u4TrSF1EYH8lUZMScS4cJFpaYa--U13EO1PgBPuzC-xf5rFuhrXr7Za4vGy21t_usOZBZbCg"
+    },
+    {
+      "actor": "ADM-77b2e0",
+      "created_at": "2026-12-14T09:16:30.000000Z",
+      "entry_hash": "cc715c993a4e69867aaed062ef95209d860c2d1e6cbe9cc364575efff6920524",
+      "event_type": "INVITE_PROPOSED",
+      "key_id": "srv-test",
+      "payload": {
+        "invite_id": "7b6a5c4d-3e2f-4a1b-9c8d-7e6f5a4b3c99",
+        "is_post_freeze": false,
+        "pu_id": "SIM-00012",
+        "role": "OFFICER"
+      },
+      "payload_sha256": "9e89d0d3ad28e2e4cdb00be0b9d7cc9e4a9880f7133955ae014976341b5ee75b",
+      "prev_hash": "aa32256a5f4d56bb6aefabaaa74d81a7ec231db946eef07f6f626ab352bb0ab6",
+      "seq": 2,
+      "server_sig": "4ZI0AbaLZg2S4--TqrZ0HVYJgFG3sFasOZaoTmogQxDawPPjTc79fjPu1OBkAp20SWDeltDcfjLJTt2KoCM5Cw"
+    },
+    {
+      "actor": "OFF-3a9c1f",
+      "created_at": "2026-12-14T13:52:10.482113Z",
+      "entry_hash": "cd967b6552789df1bfae230f68aa1cb3e2f14d39cf3b42b5bb387694e4ce1962",
+      "event_type": "UPLOAD",
+      "key_id": "srv-test",
+      "payload": {
+        "image_sha256": "9f2c0000000000000000000000000000000000000000000000000000000000e1",
+        "late": null,
+        "note": "Àdùnní ✓ unicode kept as-is",
+        "pu_id": "SIM-00012",
+        "typed": {
+          "accredited": 300,
+          "rejected": 8,
+          "total_cast": 300,
+          "total_valid": 292
+        },
+        "upload_id": "3c2b1a09-8f7e-4d6c-9b5a-4f3e2d1c0b11"
+      },
+      "payload_sha256": "bb2a295e930dce6dbd971ce718dd4d739eee63cea0774d7b86eaae0dc782bbea",
+      "prev_hash": "cc715c993a4e69867aaed062ef95209d860c2d1e6cbe9cc364575efff6920524",
+      "seq": 3,
+      "server_sig": "9nw0pXi03toVOZe5hL7TNHJM9XiDrDYE4LkcMv3alsqtep0IFaYo0p37MVCjsKX8eJIwdxRx5txRNFJ2V-QoAg"
+    }
+  ],
+  "key_id": "srv-test",
+  "merkle": {
+    "leaves": [
+      "aa32256a5f4d56bb6aefabaaa74d81a7ec231db946eef07f6f626ab352bb0ab6",
+      "cc715c993a4e69867aaed062ef95209d860c2d1e6cbe9cc364575efff6920524",
+      "cd967b6552789df1bfae230f68aa1cb3e2f14d39cf3b42b5bb387694e4ce1962"
+    ],
+    "proofs": [
+      [
+        {
+          "hash": "1d32937ec6e0d7f4d1e992a65203efcb6e340b23ba9901e5d32788540aa9c5d8",
+          "side": "R"
+        },
+        {
+          "hash": "f01d185dbac90d9b4295bdebff16a8915c7f405b041f393fc4ee44f93416fa23",
+          "side": "R"
+        }
+      ],
+      [
+        {
+          "hash": "6e4a7faa836c971802ac3d15a96cd51ef0a40e391fd2a03f0906ef792bd64c01",
+          "side": "L"
+        },
+        {
+          "hash": "f01d185dbac90d9b4295bdebff16a8915c7f405b041f393fc4ee44f93416fa23",
+          "side": "R"
+        }
+      ],
+      [
+        {
+          "hash": "9c1344e7df27c0000a8d0d8b9ee31530e6b97c6b0548a2e78b028239dd0f2e15",
+          "side": "L"
+        }
+      ]
+    ],
+    "root": "6ea077895c93af0758de44f442c7fb41f8ffb969ee4fac742f597dfb4dfe17ff"
+  },
+  "public_key": "6LomrS43g5LMtLhbK3Fqne7BH4fKAiyLor0aStyveMc",
+  "version": 1
+}

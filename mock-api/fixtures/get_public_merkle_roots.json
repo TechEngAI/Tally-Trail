@@ -1,0 +1,15 @@
+{
+  "items": [
+    {
+      "id": 42,
+      "from_seq": 1801,
+      "to_seq": 1907,
+      "root": "3f47162cdd3d1e124577ba8a58e0fb959ef6080b402cfc645d48a785db2e4a46",
+      "key_id": "srv-2026-12",
+      "server_signature": "bDSXbVgr0MGxubBUnr0MjUiRnSID-9j96zkcTdhZuXyqMLP2wfSmEMGxw0ry_CaE_CFaVshywHIaVc8DrFK4JA",
+      "published_at": "2026-12-14T15:00:00.204551Z",
+      "anchor_url": "https://github.com/example/tallytrail-anchors/commit/21b086226ffe8e23aa5317c9ec9111764b70db0d"
+    }
+  ],
+  "next_cursor": null
+}

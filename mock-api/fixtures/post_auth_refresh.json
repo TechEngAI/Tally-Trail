@@ -1,0 +1,11 @@
+{
+  "_comment": "Same body as login. The role is picked from the refresh token if it is one of post_auth_login.refresh_tokens, else OFFICER.",
+  "body": {
+    "access_token": null,
+    "token_type": "Bearer",
+    "expires_in": 900,
+    "refresh_token": null,
+    "refresh_expires_in": 604800,
+    "user": null
+  }
+}

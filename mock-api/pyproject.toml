@@ -1,0 +1,47 @@
+[project]
+name = "tallytrail-mock-api"
+version = "1.0.0"
+description = "Throwaway mock of the TallyTrail API returning the contract's example responses."
+requires-python = ">=3.12,<3.13"
+license = "Apache-2.0"
+dependencies = [
+  "fastapi~=0.168.0",
+  "uvicorn[standard]~=0.56.0",
+]
+
+[dependency-groups]
+dev = [
+  "pytest~=9.2.0",
+  "pytest-asyncio~=1.5.0",
+  "httpx~=0.29.0",
+  "ruff~=0.17.0",
+  "mypy~=2.4.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["mock_api", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]

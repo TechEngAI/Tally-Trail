@@ -1,0 +1,26 @@
+{
+  "_comment": "identifiers maps demo logins to roles; body.access_token, body.refresh_token and body.user are filled per role (user from get_me.json).",
+  "identifiers": {
+    "officer@demo": "OFFICER",
+    "admin@demo": "ORG_ADMIN",
+    "platform@demo": "PLATFORM_ADMIN"
+  },
+  "access_tokens": {
+    "OFFICER": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyMzk3MDAsImlhdCI6MTc5NzIzODgwMCwianRpIjoiZWIzZWEzMDZlM2Y5M2JhMmJhYTZhOWZlY2U0ZDhlY2YiLCJvcmciOiIwYjhmNGUyYy02YTFkLTRmN2UtOWMzYi0yZDVhOGUxZjBjNDQiLCJwc2UiOiJPRkYtM2E5YzFmIiwicm9sZSI6Ik9GRklDRVIiLCJzdWIiOiI1YzdlMmQxYS05ZjRiLTRjM2UtOGEyZC0xYjZmMGU5YzdkNTUifQ.LQO41xAdUhrTPPu1HG9f7Mf3Ogx9_OyLdTH64jyc--A",
+    "ORG_ADMIN": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyMzk3MDAsImlhdCI6MTc5NzIzODgwMCwianRpIjoiODMwYWE4Njg0NWNlZGY1OGM2MDAzNWNhMTI3Yjg3YWYiLCJvcmciOiIyYTRjNmU4Zi0xYjNkLTRmNWEtOGM3ZS05ZDBiMWEyYzNlNTUiLCJwc2UiOiJBRE0tNzdiMmUwIiwicm9sZSI6Ik9SR19BRE1JTiIsInN1YiI6IjZkOGYzZTJiLTBhNWMtNGQ0Zi05YjNlLTJjN2ExZjBkOGU2NiJ9.IOPBIawj6FPz7LIpRKaO3KrfZJybdrPi3sQgLIc-Gd4",
+    "PLATFORM_ADMIN": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcyMzk3MDAsImlhdCI6MTc5NzIzODgwMCwianRpIjoiNzVkMGM4ODg2Nzc3ZWQ2NmFhZDZlYTcwYzFiMzQ1ZjgiLCJvcmciOiI5YThiN2M2ZC01ZTRmLTRhM2ItOGMyZC0xZTBmOWE4YjdjMzMiLCJwc2UiOiJBRE0tYzQxZDA5Iiwicm9sZSI6IlBMQVRGT1JNX0FETUlOIiwic3ViIjoiN2U5YTRmM2MtMWI2ZC00ZTVhLThjNGYtM2Q4YjJhMWU5Zjc3In0.N_5pPB6OxRavh4mzV86hBK7WMlQndrN6x-T4Ach9lsk"
+  },
+  "refresh_tokens": {
+    "OFFICER": "0rwlELncCG5FNjIp_q7PB5fhJ9J8eqyaZMJeJ-eyH1M",
+    "ORG_ADMIN": "1MU4N8dSH91rJmY_h4-UF26gmo-fIHpiNYkBuCEGqUg",
+    "PLATFORM_ADMIN": "cK_s2IeZKMX6bGnSr8ij39SO2qxc4K2co_eE1LEseE8"
+  },
+  "body": {
+    "access_token": null,
+    "token_type": "Bearer",
+    "expires_in": 900,
+    "refresh_token": null,
+    "refresh_expires_in": 604800,
+    "user": null
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "_comment": "UserMe per role. The role is picked from the Bearer token if it is a known mock token, else OFFICER.",
+  "OFFICER": {
+    "id": "5c7e2d1a-9f4b-4c3e-8a2d-1b6f0e9c7d55",
+    "pseudonym": "OFF-3a9c1f",
+    "display_name": "Amina Bello",
+    "email": null,
+    "phone": "+2348030000001",
+    "role": "OFFICER",
+    "org": {
+      "id": "0b8f4e2c-6a1d-4f7e-9c3b-2d5a8e1f0c44",
+      "name": "INEC Demo",
+      "type": "INEC",
+      "status": "APPROVED",
+      "party_label": null
+    },
+    "assignments": [
+      {
+        "id": "a1f0c9e8-7d6b-4a5c-9e3f-2b1d0c8a7e66",
+        "election_id": "e3d2c1b0-a9f8-4e7d-8c6b-5a4f3e2d1c77",
+        "pu_id": "SIM-00012",
+        "unit": {
+          "pu_id": "SIM-00012",
+          "state": "Benue",
+          "lga": "Benue LGA-1",
+          "ward": "Benue L1-W3",
+          "registered_voters": 718
+        },
+        "is_post_freeze": false,
+        "assigned_at": "2026-12-10T08:00:00.000000Z"
+      }
+    ],
+    "active_device": {
+      "id": "d9e8f7a6-b5c4-4d3e-8f2a-1b0c9d8e7f88",
+      "key_fingerprint": "oKIywvGUpTVTyxMQ3bwIIeQUudfr_CkLMjCE19ECD-U",
+      "registered_at": "2026-12-10T08:05:12.000000Z"
+    }
+  },
+  "ORG_ADMIN": {
+    "id": "6d8f3e2b-0a5c-4d4f-9b3e-2c7a1f0d8e66",
+    "pseudonym": "ADM-77b2e0",
+    "display_name": "Tunde Okafor",
+    "email": "tunde@example.org",
+    "phone": null,
+    "role": "ORG_ADMIN",
+    "org": {
+      "id": "2a4c6e8f-1b3d-4f5a-8c7e-9d0b1a2c3e55",
+      "name": "Party A Demo",
+      "type": "PARTY",
+      "status": "APPROVED",
+      "party_label": "A"
+    },
+    "assignments": [],
+    "active_device": null
+  },
+  "PLATFORM_ADMIN": {
+    "id": "7e9a4f3c-1b6d-4e5a-8c4f-3d8b2a1e9f77",
+    "pseudonym": "ADM-c41d09",
+    "display_name": "Platform Operator",
+    "email": "platform@example.org",
+    "phone": null,
+    "role": "PLATFORM_ADMIN",
+    "org": {
+      "id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c33",
+      "name": "TallyTrail Platform",
+      "type": "PLATFORM",
+      "status": "APPROVED",
+      "party_label": null
+    },
+    "assignments": [],
+    "active_device": null
+  }
+}

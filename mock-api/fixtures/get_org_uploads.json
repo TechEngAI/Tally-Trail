@@ -1,0 +1,25 @@
+{
+  "items": [
+    {
+      "id": "3c2b1a09-8f7e-4d6c-9b5a-4f3e2d1c0b11",
+      "pu_id": "SIM-00012",
+      "uploader": "OFF-3a9c1f",
+      "status": "EXTRACTED",
+      "is_late": false,
+      "server_received_at": "2026-12-14T13:52:10.482113Z",
+      "flag_count": 1,
+      "max_severity": "LOW"
+    },
+    {
+      "id": "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d33",
+      "pu_id": "SIM-00043",
+      "uploader": "OFF-b07e52",
+      "status": "EXTRACTED",
+      "is_late": false,
+      "server_received_at": "2026-12-14T13:58:44.090215Z",
+      "flag_count": 1,
+      "max_severity": "HIGH"
+    }
+  ],
+  "next_cursor": null
+}
