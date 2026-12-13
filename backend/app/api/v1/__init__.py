@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter
 
-from app.api.v1 import auth, health, me, orgs, platform_orgs
+from app.api.v1 import auth, elections, health, me, orgs, platform_elections, platform_orgs
 
 api_router = APIRouter(prefix="/api/v1")
 api_router.include_router(health.router)
@@ -10,3 +10,5 @@ api_router.include_router(auth.router)
 api_router.include_router(me.router)
 api_router.include_router(orgs.router)
 api_router.include_router(platform_orgs.router)
+api_router.include_router(elections.router)
+api_router.include_router(platform_elections.router)
