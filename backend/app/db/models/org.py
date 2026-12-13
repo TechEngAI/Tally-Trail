@@ -56,6 +56,7 @@ class User(Base):
     __table_args__ = (
         CheckConstraint("pseudonym ~ '^(OFF|ADM)-[0-9a-f]{6}$'", name="pseudonym_format"),
         CheckConstraint("email IS NOT NULL OR phone IS NOT NULL", name="email_or_phone"),
+        CheckConstraint("email = lower(email)", name="email_lowercase"),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()

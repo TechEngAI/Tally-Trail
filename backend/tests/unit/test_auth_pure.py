@@ -4,7 +4,15 @@ from datetime import UTC, datetime
 import pytest
 
 from app.core.errors import AppError
-from app.core.passwords import DUMMY_HASH, hash_secret, needs_rehash, verify_secret
+from app.core.passwords import (
+    DUMMY_HASH,
+    PRODUCTION_PARAMS,
+    TEST_PARAMS,
+    argon2_params,
+    hash_secret,
+    needs_rehash,
+    verify_secret,
+)
 from app.core.time import utcnow
 from app.core.tokens import (
     TokenSubject,
@@ -47,10 +55,23 @@ def test_invalid_identifier_is_validation_failed(raw: str) -> None:
 def test_hash_and_verify() -> None:
     hashed = hash_secret("482913")
     assert hashed.startswith("$argon2id$")
-    assert "m=65536,t=3,p=2" in hashed
+    assert "m=8192,t=1,p=1" in hashed  # APP_ENV=test parameters
     assert verify_secret(hashed, "482913")
     assert not verify_secret(hashed, "482914")
     assert not needs_rehash(hashed)
+
+
+@pytest.mark.parametrize("env", ["local", "production"])
+def test_production_argon2_parameters_outside_tests(env: str) -> None:
+    params = argon2_params(env)  # type: ignore[arg-type]
+    assert (params.time_cost, params.memory_cost, params.parallelism) == (3, 65536, 2)
+    assert params == PRODUCTION_PARAMS
+
+
+def test_cheap_argon2_parameters_only_under_app_env_test() -> None:
+    params = argon2_params("test")
+    assert (params.time_cost, params.memory_cost, params.parallelism) == (1, 8192, 1)
+    assert params == TEST_PARAMS
 
 
 def test_verify_never_raises_on_garbage() -> None:

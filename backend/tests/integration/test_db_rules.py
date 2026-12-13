@@ -128,3 +128,34 @@ async def test_party_org_requires_label_and_label_unique() -> None:
     with pytest.raises(IntegrityError, match="organizations_party_label_unique"):
         async with get_engine().begin() as conn:
             await insert_org(conn, "Party A Again", "PARTY", "A")
+
+
+async def test_mixed_case_email_rejected_by_db() -> None:
+    insert_user_sql = text(
+        "INSERT INTO users (org_id, role, email, display_name, pseudonym, password_hash) "
+        "VALUES (:org, 'ORG_ADMIN', :email, 'Test Person', :pse, 'x')"
+    )
+    async with get_engine().begin() as conn:
+        org = await insert_org(conn, "INEC Demo")
+        admin = await insert_user(conn, org)
+        election = await insert_election(conn)
+        await conn.execute(
+            insert_user_sql, {"org": org, "email": "lower@example.org", "pse": "ADM-0a0a0a"}
+        )
+
+    with pytest.raises(IntegrityError, match="ck_users_email_lowercase"):
+        async with get_engine().begin() as conn:
+            await conn.execute(
+                insert_user_sql, {"org": org, "email": "Mixed@Example.org", "pse": "ADM-0b0b0b"}
+            )
+
+    with pytest.raises(IntegrityError, match="ck_invites_invitee_email_lowercase"):
+        async with get_engine().begin() as conn:
+            await conn.execute(
+                text(
+                    "INSERT INTO invites (org_id, role, invitee_name, invitee_email, proposed_by, "
+                    "expires_at, election_id) VALUES (:org, 'ORG_ADMIN', 'Tunde', "
+                    "'Tunde@Example.org', :admin, now(), :election)"
+                ),
+                {"org": org, "admin": admin, "election": election},
+            )

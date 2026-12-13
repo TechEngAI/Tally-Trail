@@ -50,15 +50,12 @@ async def revoke_all_live(session: AsyncSession, user_id: uuid.UUID, at: datetim
     return int(result.rowcount)  # type: ignore[attr-defined]  # CursorResult for UPDATE
 
 
-async def revoke_live_for_user(
-    session: AsyncSession, token_hash: str, user_id: uuid.UUID, at: datetime
-) -> int:
-    """Revoke the token with this hash if it belongs to the user and is live; returns 0 or 1."""
+async def revoke_live(session: AsyncSession, token_hash: str, at: datetime) -> int:
+    """Revoke the token with this hash if it is live; returns 0 or 1."""
     result = await session.execute(
         update(RefreshToken)
         .where(
             RefreshToken.token_hash == token_hash,
-            RefreshToken.user_id == user_id,
             RefreshToken.revoked_at.is_(None),
             RefreshToken.expires_at > at,
         )

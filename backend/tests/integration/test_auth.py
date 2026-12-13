@@ -229,7 +229,7 @@ async def test_failed_login_writes_no_ledger_entry(client: AsyncClient, admin: U
 async def test_login_rehashes_outdated_hash(client: AsyncClient) -> None:
     org = await make_org()
     user = await make_user(org, email="old-hash@example.org")
-    weak = PasswordHasher(time_cost=1, memory_cost=8192, parallelism=1).hash(DEFAULT_PASSWORD)
+    weak = PasswordHasher(time_cost=2, memory_cost=4096, parallelism=1).hash(DEFAULT_PASSWORD)
     async with get_sessionmaker()() as session, session.begin():
         await session.execute(update(User).where(User.id == user.id).values(password_hash=weak))
     await login(client, "old-hash@example.org", DEFAULT_PASSWORD)
@@ -237,7 +237,7 @@ async def test_login_rehashes_outdated_hash(client: AsyncClient) -> None:
         stored = await session.get(User, user.id)
     assert stored is not None
     assert stored.password_hash != weak
-    assert "m=65536,t=3,p=2" in stored.password_hash
+    assert "m=8192,t=1,p=1" in stored.password_hash  # current (test) parameters
     assert verify_secret(stored.password_hash, DEFAULT_PASSWORD)
     assert stored.last_login_at is not None
 
@@ -366,31 +366,66 @@ async def test_refresh_for_suspended_org_is_account_disabled(
     assert response.json()["error"]["code"] == "ACCOUNT_DISABLED"
 
 
-# ---- logout --------------------------------------------------------------------
+# ---- logout (public since contract v1.1: holding the refresh token is the authority) -------
 
 
-async def test_logout_revokes_refresh_token(client: AsyncClient, admin: User) -> None:
-    tokens = await login(client, "admin@example.org", DEFAULT_PASSWORD)
-    response = await client.post(
-        LOGOUT, json={"refresh_token": tokens["refresh_token"]}, headers=auth_header(tokens)
+def _expired_access_token(user: User) -> str:
+    now = int(time.time())
+    return _signed(
+        {
+            "sub": str(user.id),
+            "org": str(user.org_id),
+            "role": user.role.value,
+            "pse": user.pseudonym,
+            "iat": now - 1000,
+            "exp": now - 60,
+            "jti": str(uuid.uuid4()),
+        }
     )
+
+
+async def test_logout_without_access_token_revokes_refresh_token(
+    client: AsyncClient, admin: User
+) -> None:
+    tokens = await login(client, "admin@example.org", DEFAULT_PASSWORD)
+    response = await client.post(LOGOUT, json={"refresh_token": tokens["refresh_token"]})
     assert response.status_code == 204
     assert response.content == b""
     after = await client.post(REFRESH, json={"refresh_token": tokens["refresh_token"]})
     assert after.status_code == 401
+    assert after.json()["error"]["code"] == "REFRESH_INVALID"
 
 
-async def test_logout_with_unknown_token_returns_204(client: AsyncClient, admin: User) -> None:
+async def test_logout_with_expired_access_token_works(client: AsyncClient, admin: User) -> None:
     tokens = await login(client, "admin@example.org", DEFAULT_PASSWORD)
+    expired = {"Authorization": f"Bearer {_expired_access_token(admin)}"}
+    assert (await client.get(ME, headers=expired)).status_code == 401
     response = await client.post(
-        LOGOUT, json={"refresh_token": "unknown-token"}, headers=auth_header(tokens)
+        LOGOUT, json={"refresh_token": tokens["refresh_token"]}, headers=expired
     )
+    assert response.status_code == 204
+    after = await client.post(REFRESH, json={"refresh_token": tokens["refresh_token"]})
+    assert after.status_code == 401
+
+
+async def test_logout_with_unknown_token_returns_204(client: AsyncClient) -> None:
+    response = await client.post(LOGOUT, json={"refresh_token": "unknown-token"})
     assert response.status_code == 204
 
 
-async def test_logout_cannot_revoke_another_users_token(
+async def test_logout_with_already_revoked_token_returns_204(
+    client: AsyncClient, admin: User
+) -> None:
+    tokens = await login(client, "admin@example.org", DEFAULT_PASSWORD)
+    for _ in range(2):
+        response = await client.post(LOGOUT, json={"refresh_token": tokens["refresh_token"]})
+        assert response.status_code == 204
+
+
+async def test_logout_holding_the_token_is_enough(
     client: AsyncClient, admin: User, officer: User
 ) -> None:
+    # Whoever holds a refresh token may revoke it, with or without anyone's access token.
     admin_tokens = await login(client, "admin@example.org", DEFAULT_PASSWORD)
     officer_tokens = await login(client, "+2348030000001", DEFAULT_PIN)
     response = await client.post(
@@ -399,15 +434,16 @@ async def test_logout_cannot_revoke_another_users_token(
         headers=auth_header(admin_tokens),
     )
     assert response.status_code == 204
-    still_valid = await client.post(
-        REFRESH, json={"refresh_token": officer_tokens["refresh_token"]}
-    )
-    assert still_valid.status_code == 200
+    revoked = await client.post(REFRESH, json={"refresh_token": officer_tokens["refresh_token"]})
+    assert revoked.status_code == 401
 
 
-async def test_logout_requires_auth(client: AsyncClient) -> None:
-    response = await client.post(LOGOUT, json={"refresh_token": "x"})
-    assert response.status_code == 401
+async def test_logout_writes_no_ledger_entry(client: AsyncClient, admin: User) -> None:
+    tokens = await login(client, "admin@example.org", DEFAULT_PASSWORD)
+    await client.post(LOGOUT, json={"refresh_token": tokens["refresh_token"]})
+    async with get_sessionmaker()() as session:
+        events = (await session.execute(select(LedgerEntry.event_type))).scalars().all()
+    assert events == ["LOGIN"]
 
 
 # ---- /me -----------------------------------------------------------------------

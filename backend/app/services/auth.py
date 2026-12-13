@@ -192,12 +192,11 @@ async def refresh(session: AsyncSession, plain_token: str) -> AuthResult:
     return result
 
 
-async def logout(session: AsyncSession, principal: Principal, plain_token: str) -> None:
-    """Revoke the refresh token if it is the caller's and still live. Never raises for unknown."""
+async def logout(session: AsyncSession, plain_token: str) -> None:
+    """Revoke the refresh token if it is live. Holding the token is the authority (contract
+    v1.1 §4). Unknown, expired or already revoked tokens are ignored; never raises for them."""
     async with session.begin():
-        await tokens_repo.revoke_live_for_user(
-            session, hash_refresh_token(plain_token), principal.user_id, utcnow()
-        )
+        await tokens_repo.revoke_live(session, hash_refresh_token(plain_token), utcnow())
 
 
 async def get_profile(session: AsyncSession, principal: Principal) -> UserProfile:

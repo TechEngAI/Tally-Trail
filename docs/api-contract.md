@@ -1,6 +1,9 @@
-# TallyTrail API contract v1.1
+# TallyTrail API contract v1.2
 
 Status: approved for build, 13 Dec 2026.
+
+Changes in v1.2: signed-link routes added to §13; invite rules clarified (open-invite conflict, revoke
+conflict, lazy expiry); org names unique case-insensitively; suspend allowed from PENDING or APPROVED.
 
 Changes in v1.1: `POST /auth/logout` is public and authorised by the refresh token alone (§4, §13);
 stored emails are always lowercase (§1.1). This file is the single source of truth for every
@@ -353,7 +356,8 @@ Request
 ```json
 { "org": { "…Org…": "status PENDING" }, "admin": { "pseudonym": "ADM-77b2e0" } }
 ```
-Errors: `VALIDATION_FAILED`, `CONFLICT` (name, email or party label taken), `RATE_LIMITED`.
+Errors: `VALIDATION_FAILED`, `CONFLICT` (name taken, compared case-insensitively; email taken; party label taken —
+`details` names the field), `RATE_LIMITED` (10 requests per hour per IP, counting every attempt).
 Ledger: `ORG_REQUESTED`.
 
 ### GET `/platform/orgs?status=PENDING` — PLATFORM_ADMIN
@@ -366,7 +370,8 @@ Ledger: `ORG_REQUESTED`.
 
 ### POST `/platform/orgs/{org_id}/suspend` — PLATFORM_ADMIN
 
-Request `{ "reason": "at least 10 characters" }` → 200 `Org` with `status: "SUSPENDED"`.
+Request `{ "reason": "at least 10 characters" }` → 200 `Org` with `status: "SUSPENDED"`. Allowed from PENDING or
+APPROVED; already SUSPENDED → `CONFLICT`. All refresh tokens of the org's users are revoked.
 Suspended org users get `ACCOUNT_DISABLED` on every call. Ledger: `ORG_SUSPENDED`.
 
 ---
@@ -428,8 +433,13 @@ Rules:
 - After `roster_freeze_at`: `reason` with ≥ 10 non-space characters is required (`ROSTER_FROZEN`), and the
   invite is created with `is_post_freeze: true`.
 - `expires_at` = now + 48 h.
+- An open invite (PROPOSED or APPROVED, not expired) for the same org and unit → `CONFLICT`.
+- `invitee_email` / `invitee_phone` already used by an existing user → `CONFLICT` (`details` names the field).
 
 201: `Invite` with `status: "PROPOSED"`. Ledger: `INVITE_PROPOSED`.
+
+**Expiry is lazy:** a PROPOSED or APPROVED invite past `expires_at` is reported as `EXPIRED` on every read and is
+persisted as `EXPIRED` when an approve, revoke or accept touches it. No ledger entry for expiry.
 
 ### GET `/org/invites?status=PROPOSED` — ORG_ADMIN
 
@@ -450,7 +460,8 @@ Ledger: `INVITE_APPROVED` (payload never contains the code).
 
 ### POST `/org/invites/{invite_id}/revoke` — ORG_ADMIN
 
-Request `{ "reason": "optional text" }` → 200 `Invite` with `status: "REVOKED"`. Only PROPOSED or APPROVED.
+Request `{ "reason": "optional text" }` → 200 `Invite` with `status: "REVOKED"`. Only PROPOSED or APPROVED
+(otherwise `CONFLICT`).
 Ledger: `INVITE_REVOKED`.
 
 ### POST `/invites/accept` — Public
@@ -785,11 +796,15 @@ TallyTrail's worker ingests these as uploads with `source: "IREV_MOCK"`.
 | POST /devices |  | ✓ |  |  |
 | DELETE /devices/{id} |  | own | own org |  |
 | POST /uploads |  | ✓ (assigned) |  |  |
+| GET /uploads/{id}/image?token=… | signed link |  |  |  |
+| GET /org/exports/{id}/download?token=… | signed link |  |  |  |
 | GET /uploads/{id} |  | own | own org |  |
 | GET /org/uploads, /org/units, /org/exports |  |  | ✓ |  |
 | POST /units/{pu_id}/close |  | INEC, assigned |  |  |
 | POST /units/{pu_id}/closure-confirmations |  | PARTY/OBSERVER, assigned |  |  |
 | /public/* | ✓ | ✓ | ✓ | ✓ |
+
+"Signed link" routes are declared `public()` in code: the short-lived token in the query string is the authority.
 
 ## 14. Ledger event types
 
