@@ -3,7 +3,9 @@
 from fastapi import APIRouter
 
 from app.api.v1 import (
+    assignments,
     auth,
+    devices,
     elections,
     health,
     invite_accept,
@@ -24,3 +26,5 @@ api_router.include_router(elections.router)
 api_router.include_router(platform_elections.router)
 api_router.include_router(invites.router)
 api_router.include_router(invite_accept.router)
+api_router.include_router(devices.router)
+api_router.include_router(assignments.router)
