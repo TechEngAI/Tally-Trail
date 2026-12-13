@@ -1,0 +1,40 @@
+"""Login identifier normalisation (pure)."""
+
+import re
+from dataclasses import dataclass
+from typing import Literal
+
+from app.core.errors import AppError, ErrorCode
+
+EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+PHONE_PATTERN = re.compile(r"^\+[1-9]\d{7,14}$")
+
+
+@dataclass(frozen=True)
+class Identifier:
+    kind: Literal["email", "phone"]
+    value: str
+
+
+def _invalid(issue: str) -> AppError:
+    return AppError(
+        ErrorCode.VALIDATION_FAILED,
+        "The request failed validation.",
+        details=[{"field": "identifier", "issue": issue}],
+    )
+
+
+def normalise_identifier(raw: str) -> Identifier:
+    """Email (contains @): trimmed and lowercased. Otherwise E.164 phone with spaces removed.
+
+    Raises AppError(VALIDATION_FAILED) with details on field "identifier".
+    """
+    if "@" in raw:
+        email = raw.strip().lower()
+        if not EMAIL_PATTERN.match(email):
+            raise _invalid("must be a valid email address")
+        return Identifier("email", email)
+    phone = re.sub(r"\s+", "", raw)
+    if not PHONE_PATTERN.match(phone):
+        raise _invalid("must be an email address or an E.164 phone number such as +2348030000001")
+    return Identifier("phone", phone)

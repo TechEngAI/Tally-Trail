@@ -1,6 +1,9 @@
-# TallyTrail API contract v1.0
+# TallyTrail API contract v1.1
 
-Status: approved for build, 12 Dec 2026. This file is the single source of truth for every
+Status: approved for build, 13 Dec 2026.
+
+Changes in v1.1: `POST /auth/logout` is public and authorised by the refresh token alone (§4, §13);
+stored emails are always lowercase (§1.1). This file is the single source of truth for every
 endpoint. Backend, web and mobile implement it exactly. Changes need team approval and a
 version bump at the top of this file.
 
@@ -15,6 +18,7 @@ version bump at the top of this file.
 - Timestamps: ISO 8601 UTC with `Z` and microseconds, e.g. `"2026-12-13T09:15:02.123456Z"`.
 - IDs: UUID v4 strings, except `ledger_seq` (integer).
 - Polling-unit IDs: `SIM-#####` (from the starter data), e.g. `"SIM-00012"`.
+- Emails are normalised (trimmed, lowercased) on input and stored lowercase; lookups compare exactly.
 
 ### 1.2 Authentication
 
@@ -317,9 +321,11 @@ Request `{ "refresh_token": "Zm9v…" }`
 200: same body as login. The old refresh token is revoked.
 Reusing a revoked token revokes **all** of that user's refresh tokens. Errors: `REFRESH_INVALID`.
 
-### POST `/auth/logout` — Any
+### POST `/auth/logout` — Public
 
-Request `{ "refresh_token": "Zm9v…" }` → 204. Unknown token still returns 204.
+Request `{ "refresh_token": "Zm9v…" }` → 204. Holding the refresh token is the authority: no access token is
+needed, so a client whose access token has expired can still log out. A live token is revoked; an unknown,
+expired or already revoked token still returns 204. No ledger entry.
 
 ### GET `/me` — Any
 
@@ -767,8 +773,8 @@ TallyTrail's worker ingests these as uploads with `source: "IREV_MOCK"`.
 | Endpoint | Public | OFFICER | ORG_ADMIN | PLATFORM_ADMIN |
 | --- | --- | --- | --- | --- |
 | GET /health | ✓ | ✓ | ✓ | ✓ |
-| POST /auth/login, /auth/refresh | ✓ | ✓ | ✓ | ✓ |
-| POST /auth/logout, GET /me |  | ✓ | ✓ | ✓ |
+| POST /auth/login, /auth/refresh, /auth/logout | ✓ | ✓ | ✓ | ✓ |
+| GET /me |  | ✓ | ✓ | ✓ |
 | POST /orgs/requests | ✓ |  |  |  |
 | GET /platform/orgs, POST approve/suspend |  |  |  | ✓ |
 | GET /elections/current | ✓ | ✓ | ✓ | ✓ |

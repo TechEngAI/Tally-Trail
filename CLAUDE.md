@@ -118,6 +118,10 @@ flag, closure, reveal, export, revocation) calls `ledger.append(session, event_t
 inside the same transaction. If the ledger write fails, the whole action rolls back.
 `actor` is a pseudonym or `"system"`. Payloads never contain secrets or names.
 
+**Exemptions (no ledger entry):** session-token housekeeping (`/auth/refresh`, `/auth/logout`),
+failed logins (they are rate-limit counters, not decisions), rate-limit counter writes, and operator
+seed commands (`load-units`). `LOGIN` on success **is** recorded.
+
 ## 9. Testing rules
 
 - Tests run against a real Postgres database `tallytrail_test` (created by Docker Compose).
