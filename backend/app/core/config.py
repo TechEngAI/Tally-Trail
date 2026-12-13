@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     storage_dir: Path = Path("/app/storage")
     cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
     log_level: str = "INFO"
+    trust_proxy_headers: bool = False
     groq_api_key: SecretStr | None = None
     anthropic_api_key: SecretStr | None = None
     anchor_repo: str | None = None

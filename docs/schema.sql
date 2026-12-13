@@ -1,6 +1,6 @@
 -- TallyTrail database schema (PostgreSQL 16)
 -- Team Prime Logic, #AI4Elections Hackathon, Track 2
--- v1.2, 13 Dec 2026. Matches docs/api-contract.md v1.0. Synthetic data only.
+-- v1.3, 13 Dec 2026. Matches docs/api-contract.md v1.0. Synthetic data only.
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
@@ -39,7 +39,7 @@ CREATE TABLE users (
     id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     org_id         uuid NOT NULL REFERENCES organizations(id),
     role           user_role NOT NULL,
-    email          text UNIQUE,              -- admins; officers may use phone
+    email          text UNIQUE CHECK (email = lower(email)),  -- stored lowercase; admins; officers may use phone
     phone          text UNIQUE,
     display_name   text NOT NULL,            -- visible to own org admin only
     pseudonym      text NOT NULL UNIQUE CHECK (pseudonym ~ '^(OFF|ADM)-[0-9a-f]{6}$'),  -- only id shown outside the org
@@ -110,7 +110,7 @@ CREATE TABLE invites (
     org_id         uuid NOT NULL REFERENCES organizations(id),
     role           user_role NOT NULL DEFAULT 'OFFICER' CHECK (role IN ('ORG_ADMIN','OFFICER')),
     invitee_name   text NOT NULL,
-    invitee_email  text,
+    invitee_email  text CHECK (invitee_email = lower(invitee_email)),
     invitee_phone  text,
     pu_id          text REFERENCES polling_units(pu_id),   -- null for ORG_ADMIN invites
     code_hash      text UNIQUE,              -- sha256 of the one-time code; set on approval, never plain text
