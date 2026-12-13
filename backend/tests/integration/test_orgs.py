@@ -324,6 +324,20 @@ async def test_suspend_reason_needs_ten_non_space_characters(client: AsyncClient
     assert error(response)["details"][0]["field"] == "reason"
 
 
+async def test_suspend_reason_longer_than_500_characters_is_rejected(client: AsyncClient) -> None:
+    org = await make_org(OrgType.OBSERVER)
+    platform = await platform_headers(client)
+    too_long = await client.post(
+        f"{ORGS}/{org.id}/suspend", json={"reason": "x" * 501}, headers=platform
+    )
+    assert too_long.status_code == 422
+    assert error(too_long)["details"][0]["field"] == "reason"
+    at_limit = await client.post(
+        f"{ORGS}/{org.id}/suspend", json={"reason": "x" * 500}, headers=platform
+    )
+    assert at_limit.status_code == 200
+
+
 # ---- GET /platform/orgs ----------------------------------------------------------------
 
 
