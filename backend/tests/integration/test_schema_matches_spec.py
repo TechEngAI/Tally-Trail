@@ -19,6 +19,8 @@ from app.core.config import get_settings
 from app.db.base import Base
 from tests.integration.conftest import SCHEMA_SQL, alembic_config, run_in_thread
 
+pytestmark = [pytest.mark.slow, pytest.mark.committing]
+
 Snapshot = dict[str, set[tuple[str, ...]]]
 
 

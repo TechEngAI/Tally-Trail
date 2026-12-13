@@ -24,6 +24,18 @@ def _invalid(issue: str) -> AppError:
     )
 
 
+def normalise_email(raw: str, field: str = "email") -> str:
+    """Trimmed, lowercased email. Raises AppError(VALIDATION_FAILED) naming `field`."""
+    email = raw.strip().lower()
+    if not EMAIL_PATTERN.match(email):
+        raise AppError(
+            ErrorCode.VALIDATION_FAILED,
+            "The request failed validation.",
+            details=[{"field": field, "issue": "must be a valid email address"}],
+        )
+    return email
+
+
 def normalise_identifier(raw: str) -> Identifier:
     """Email (contains @): trimmed and lowercased. Otherwise E.164 phone with spaces removed.
 

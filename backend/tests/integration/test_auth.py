@@ -15,9 +15,8 @@ from app.core.config import get_settings
 from app.core.passwords import verify_secret
 from app.db.enums import OrgStatus, OrgType, UserRole
 from app.db.models import Assignment, LedgerEntry, Organization, User
-from app.db.session import get_sessionmaker
-from app.main import create_app
 from app.services import rate_limit
+from tests.db import create_app, get_sessionmaker
 from tests.factories import (
     DEFAULT_PASSWORD,
     DEFAULT_PIN,
@@ -155,6 +154,7 @@ async def test_sixth_failed_login_is_rate_limited_per_ip(client: AsyncClient, ad
     assert "retry-after" in response.headers
 
 
+@pytest.mark.committing
 async def test_failed_count_survives_rollback() -> None:
     bucket = "login:id:rollback@example.org"
     async with get_sessionmaker()() as outer:
@@ -166,6 +166,7 @@ async def test_failed_count_survives_rollback() -> None:
     assert await bucket_count(bucket) == 1
 
 
+@pytest.mark.committing
 async def test_failed_login_count_is_committed(client: AsyncClient, admin: User) -> None:
     await attempt(client, "admin@example.org", "wrong")
     assert await bucket_count("login:id:admin@example.org") == 1

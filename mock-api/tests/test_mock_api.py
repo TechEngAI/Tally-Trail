@@ -226,3 +226,8 @@ async def test_cors_allows_any_origin(client: AsyncClient) -> None:
         headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "GET"},
     )
     assert response.headers["access-control-allow-origin"] == "*"
+
+
+async def test_logout_is_public(client: AsyncClient) -> None:
+    response = await client.post("/api/v1/auth/logout", json={"refresh_token": "x"})
+    assert response.status_code == 204

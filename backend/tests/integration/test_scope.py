@@ -8,9 +8,9 @@ from sqlalchemy import update
 from app.core.errors import AppError
 from app.db.enums import OrgType, UserRole
 from app.db.models import Assignment, Election, Organization, User
-from app.db.session import get_sessionmaker
 from app.services.auth import Principal
 from app.services.scope import get_owned_or_404, require_assignment
+from tests.db import get_sessionmaker
 from tests.factories import make_assignment, make_election, make_org, make_user
 
 

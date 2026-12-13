@@ -5,10 +5,14 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 from sqlalchemy import text
 
-from app.db.session import get_engine
+from tests.db import get_engine
 from tests.integration.conftest import BACKEND_DIR, UNITS_CSV
+
+# The CLI runs in a subprocess and commits for real.
+pytestmark = pytest.mark.committing
 
 
 def run_cli(*args: str) -> subprocess.CompletedProcess[str]:

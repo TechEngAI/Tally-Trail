@@ -4,8 +4,8 @@ Combined rows are expanded to one entry per real endpoint path from the contract
 "own", "own org", "assigned", "INEC, assigned" or "PARTY/OBSERVER, assigned" list the role only;
 the finer rule is enforced in services.
 
-Not listed: GET /uploads/{upload_id}/image and GET /org/exports/{export_id}/download. §13 has no
-row for them (both are authorised by a ?token= link); the task that builds them must add them here.
+Signed-link routes (contract v1.2 §13) are PUBLIC: no access token, the ?token= link is the
+authority, checked by the route itself.
 """
 
 from typing import Final, Literal
@@ -62,11 +62,15 @@ PERMISSIONS: Final[dict[tuple[str, str], Access]] = {
     ("POST", f"{P}/uploads"): OFFICER,
     # GET /uploads/{id}: own (OFFICER), own org (ORG_ADMIN)
     ("GET", f"{P}/uploads/{{upload_id}}"): OFFICER_OR_ORG_ADMIN,
+    # GET /uploads/{id}/image?token=…: signed link
+    ("GET", f"{P}/uploads/{{upload_id}}/image"): PUBLIC,
     # GET /org/uploads, /org/units, /org/exports
     ("GET", f"{P}/org/uploads"): ORG_ADMIN,
     ("GET", f"{P}/org/units"): ORG_ADMIN,
     ("POST", f"{P}/org/exports"): ORG_ADMIN,
     ("GET", f"{P}/org/exports/{{export_id}}"): ORG_ADMIN,
+    # GET /org/exports/{id}/download?token=…: signed link
+    ("GET", f"{P}/org/exports/{{export_id}}/download"): PUBLIC,
     # POST /units/{pu_id}/close: OFFICER (INEC, assigned)
     ("POST", f"{P}/units/{{pu_id}}/close"): OFFICER,
     # POST /units/{pu_id}/closure-confirmations: OFFICER (PARTY/OBSERVER, assigned)
