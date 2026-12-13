@@ -1,0 +1,42 @@
+[project]
+name = "tallytrail-generator"
+version = "0.1.0"
+description = "Synthetic, clearly marked result-sheet images with exact ground truth (no network at run time)."
+requires-python = ">=3.12,<3.13"
+license = "Apache-2.0"
+dependencies = [
+  "pillow~=13.0.0",
+]
+
+[dependency-groups]
+dev = [
+  "pytest~=9.2.0",
+  "ruff~=0.17.0",
+  "mypy~=2.4.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+# The generator uses random.Random on purpose: seeded, reproducible, never for security.
+"*.py" = ["S311"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["."]
+exclude = ["^generated/", "^\\.venv/"]
+
+[tool.pytest.ini_options]
+# Tests import the package as `generator`, so the repo root goes on the path.
+pythonpath = [".."]
+testpaths = ["tests"]

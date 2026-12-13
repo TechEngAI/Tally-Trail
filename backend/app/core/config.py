@@ -10,6 +10,7 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 from app.core.encoding import b64url_decode
 
 AppEnv = Literal["local", "test", "production"]
+OcrProvider = Literal["groq", "anthropic", "fake"]
 
 # Values published in .env.example. They are public, so production must refuse them.
 # Not secrets: these constants exist only to be rejected (a test keeps them in sync with the file).
@@ -23,6 +24,9 @@ _OPTIONAL_FIELDS = (
     "server_signing_key",
     "groq_api_key",
     "anthropic_api_key",
+    "ocr_read1_model",
+    "ocr_read2_model",
+    "anthropic_model",
     "anchor_repo",
     "anchor_token",
 )
@@ -54,6 +58,14 @@ class Settings(BaseSettings):
     worker_stale_seconds: int = Field(default=600, ge=1)
     groq_api_key: SecretStr | None = None
     anthropic_api_key: SecretStr | None = None
+    # OCR (AI-02): two independent reads per sheet. Models come from settings, never from code;
+    # a missing model is reported when a slot's client is built (app.ocr.client.client_for_slot).
+    ocr_read1_provider: OcrProvider = "groq"
+    ocr_read1_model: str | None = None
+    ocr_read2_provider: OcrProvider = "groq"
+    ocr_read2_model: str | None = None
+    ocr_cache: bool = True
+    anthropic_model: str | None = None
     anchor_repo: str | None = None
     anchor_token: SecretStr | None = None
 

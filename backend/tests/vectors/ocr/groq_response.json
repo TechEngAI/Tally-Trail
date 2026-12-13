@@ -1,0 +1,18 @@
+{
+  "id": "chatcmpl-00000000-0000-0000-0000-000000000000",
+  "object": "chat.completion",
+  "created": 1797000000,
+  "model": "configured-vision-model",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"legible\": true, \"pu_code\": \"SIM-00012\", \"figures\": {\"registered\": 718, \"accredited\": 300, \"votes_A\": 63, \"votes_B\": 71, \"votes_C\": 69, \"votes_D\": 30, \"votes_E\": 59, \"rejected\": 8, \"total_valid\": 292, \"total_cast\": 300}, \"words\": {\"registered\": \"SEVEN HUNDRED AND EIGHTEEN\", \"accredited\": \"THREE HUNDRED\", \"votes_A\": \"SIXTY-THREE\", \"votes_B\": \"SEVENTY-ONE\", \"votes_C\": \"SIXTY-NINE\", \"votes_D\": \"THIRTY\", \"votes_E\": \"FIFTY-NINE\", \"rejected\": \"EIGHT\", \"total_valid\": \"TWO HUNDRED AND NINETY-TWO\", \"total_cast\": \"THREE HUNDRED\"}}"
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {"prompt_tokens": 1650, "completion_tokens": 190, "total_tokens": 1840}
+}

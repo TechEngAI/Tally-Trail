@@ -1,0 +1,59 @@
+{
+  "description": "The seven demo scenarios on units whose CSV arithmetic is clean (votes + rejected = accredited, accredited <= registered). Overrides change only the fields they name; a forgery that keeps the arithmetic consistent lists its total changes too.",
+  "scenarios": [
+    {
+      "scenario": "consistent",
+      "pu_id": "SIM-00001",
+      "copies": { "INEC": {}, "PARTY_A": {}, "PARTY_B": {}, "OBSERVER": {}, "IREV": {} }
+    },
+    {
+      "scenario": "inec_differs",
+      "pu_id": "SIM-00002",
+      "copies": {
+        "INEC": { "votes_A": "+100", "accredited": "+100", "total_valid": "+100", "total_cast": "+100" },
+        "PARTY_A": {},
+        "PARTY_B": {},
+        "OBSERVER": {}
+      },
+      "note": "INEC's copy adds 100 votes for Party A (totals kept consistent); both party agents and the observer show the true figures."
+    },
+    {
+      "scenario": "collusion_observer_differs",
+      "pu_id": "SIM-00003",
+      "copies": {
+        "INEC": { "votes_B": "+80", "accredited": "+80", "total_valid": "+80", "total_cast": "+80" },
+        "PARTY_B": { "votes_B": "+80", "accredited": "+80", "total_valid": "+80", "total_cast": "+80" },
+        "OBSERVER": {}
+      },
+      "note": "INEC and Party B agree on an inflated figure for Party B; only the observer's copy shows the true count (collusion caught)."
+    },
+    {
+      "scenario": "image_reused",
+      "pu_id": "SIM-00006",
+      "copies": {
+        "INEC": {},
+        "PARTY_B": { "reuse_image_of": "SIM-00007" },
+        "OBSERVER": {}
+      },
+      "note": "Party B's copy for SIM-00006 is the same photo as Party B's copy for SIM-00007 (perceptual hash and SHA-256 match)."
+    },
+    {
+      "scenario": "post_freeze_officer",
+      "pu_id": "SIM-00008",
+      "copies": { "INEC": {}, "PARTY_A": {}, "OBSERVER": {} },
+      "note": "The INEC uploader for this unit is assigned after the roster freeze (set up by the seed script; no image change)."
+    },
+    {
+      "scenario": "never_closed",
+      "pu_id": "SIM-00009",
+      "copies": { "INEC": {}, "PARTY_A": {}, "OBSERVER": {} },
+      "note": "The INEC officer never closes this unit; it is revealed automatically (no image change)."
+    },
+    {
+      "scenario": "tamper_test",
+      "pu_id": "SIM-00010",
+      "copies": { "INEC": {}, "PARTY_A": {}, "OBSERVER": {} },
+      "note": "Used for the ledger tamper demonstration: an edited ledger row is caught by the offline verifier (no image change)."
+    }
+  ]
+}

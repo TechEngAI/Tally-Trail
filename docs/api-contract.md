@@ -1,6 +1,8 @@
-# TallyTrail API contract v1.4
+# TallyTrail API contract v1.5
 
 Status: approved for build, 13 Dec 2026.
+
+Changes in v1.5: `UPLOAD_REJECTED` payload names `error_code`; oversized images are refused while streaming (§8).
 
 Changes in v1.4: invite accept lists `ACCOUNT_DISABLED` and `CONFLICT`; code matching maps I/L → 1 and O → 0 (§7).
 
@@ -591,7 +593,9 @@ upload with status `QUEUED`, append ledger `UPLOAD`, sign the receipt, enqueue j
   "receipt": { "…Receipt…": "see 2.7" }
 }
 ```
-Rejections after step 2 also append ledger `UPLOAD_REJECTED` with the error code (no image stored).
+Rejections after step 2 also append ledger `UPLOAD_REJECTED` with payload
+`{"error_code", "pu_id", "key_fingerprint", "client_capture_id"}` (no image stored). An image larger than 8 MB is
+refused while it streams, so `IMAGE_INVALID` for size can arrive right after step 4, before steps 5–6.
 
 ### GET `/uploads/{upload_id}` — the uploader, or ORG_ADMIN of the same org
 
@@ -786,9 +790,9 @@ Request `{ "pu_ids": ["SIM-00012"] }` (`null` or omitted = all units the org upl
 
 Not part of `/api/v1`. Serves synthetic INEC copies only.
 
-- `GET /irev/units/{pu_id}` → `{ "pu_id": "SIM-00012", "status": "UPLOADED", "image_url": "/irev/images/SIM-00012.png", "uploaded_at": "…" }`
+- `GET /irev/units/{pu_id}` → `{ "pu_id": "SIM-00012", "status": "UPLOADED", "image_url": "/irev/images/SIM-00012.jpg", "uploaded_at": "…" }`
   `status`: `UPLOADED | PENDING | CANCELLED | NOT_CONDUCTED`; `image_url` `null` unless UPLOADED.
-- `GET /irev/images/{file}` → PNG bytes.
+- `GET /irev/images/{file}` → JPEG bytes (as written by the generator). Deferred: see `tasks/DEFERRED.md`.
 
 TallyTrail's worker ingests these as uploads with `source: "IREV_MOCK"`.
 

@@ -45,6 +45,7 @@ from app.services import elections as elections_service
 from app.services import images, rate_limit, storage
 from app.services.auth import Principal
 from app.services.election_phase import ElectionPhase, election_phase
+from app.services.reconcile import FIELD_ORDER
 from app.services.scope import require_assignment, source_role
 from app.worker.kinds import JobKind
 from app.worker.queue import enqueue
@@ -377,7 +378,10 @@ async def get_detail(
         upload, uploader = found
         if principal.role == UserRole.OFFICER and upload.uploader_id != principal.user_id:
             raise AppError(ErrorCode.NOT_FOUND, NOT_FOUND_MESSAGE)
-        fields = await uploads_repo.fields(session, org_id=principal.org_id, upload_id=upload_id)
+        fields: list[UploadField] = []
+        if upload.status == UploadStatus.EXTRACTED:  # contract §8: [] until EXTRACTED
+            rows = await uploads_repo.fields(session, org_id=principal.org_id, upload_id=upload_id)
+            fields = sorted(rows, key=lambda row: FIELD_ORDER.get(row.field, len(FIELD_ORDER)))
         flags = await uploads_repo.flags(session, org_id=principal.org_id, upload_id=upload_id)
     return UploadDetail(upload, uploader, fields, flags)
 
