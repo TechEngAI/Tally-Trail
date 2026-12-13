@@ -12,6 +12,7 @@ from app.api.access import OrgAdminDep
 from app.cli import run_create_platform_admin
 from app.db.enums import OrgStatus, OrgType, UserRole
 from app.db.models import LedgerEntry, Organization, User
+from app.repositories import orgs as orgs_repo
 from tests.db import create_app, get_sessionmaker
 from tests.factories import (
     DEFAULT_PASSWORD,
@@ -419,3 +420,38 @@ async def test_create_platform_admin_refuses_mismatched_passwords() -> None:
     assert result == 1
     async with get_sessionmaker()() as session:
         assert await session.scalar(select(func.count()).select_from(User)) == 0
+
+
+# ---- case-insensitive names enforced by the database (schema v1.4) ----------------------
+
+
+@pytest.mark.committing
+async def test_concurrent_same_name_different_case_one_conflict(client: AsyncClient) -> None:
+    responses = await asyncio.gather(
+        client.post(REQUESTS, json=request_body("Party X Demo", "PARTY", "B", "x1@example.org")),
+        client.post(REQUESTS, json=request_body("party x demo", "PARTY", "C", "x2@example.org")),
+    )
+    assert sorted(r.status_code for r in responses) == [201, 409]
+    (conflict,) = [r for r in responses if r.status_code == 409]
+    assert error(conflict)["details"] == [{"field": "name", "issue": "already taken"}]
+    async with get_sessionmaker()() as session:
+        count = await session.scalar(select(func.count()).select_from(Organization))
+    assert count == 1
+
+
+async def test_name_index_violation_maps_to_name_conflict(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Skip the service pre-check so only the lower(name) unique index can catch the duplicate.
+    async def never_taken(_session: object, _name: str) -> bool:
+        return False
+
+    assert (
+        await client.post(REQUESTS, json=request_body("Observer Group Lagos"))
+    ).status_code == 201
+    monkeypatch.setattr(orgs_repo, "name_taken", never_taken)
+    response = await client.post(
+        REQUESTS, json=request_body("OBSERVER GROUP LAGOS", email="second@example.org")
+    )
+    assert response.status_code == 409
+    assert error(response)["details"] == [{"field": "name", "issue": "already taken"}]

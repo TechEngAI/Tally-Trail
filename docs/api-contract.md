@@ -1,6 +1,9 @@
-# TallyTrail API contract v1.2
+# TallyTrail API contract v1.3
 
 Status: approved for build, 13 Dec 2026.
+
+Changes in v1.3: free-text reasons are permanent (§1.9); uploads only during POLLING or CLOSED (§8);
+`pu_code` stored as its number (§8).
 
 Changes in v1.2: signed-link routes added to §13; invite rules clarified (open-invite conflict, revoke
 conflict, lazy expiry); org names unique case-insensitively; suspend allowed from PENDING or APPROVED.
@@ -131,6 +134,12 @@ JS: stringify with keys sorted recursively, then UTF-8 encode.
 | Server key | Ed25519 | Public key raw 32 bytes, base64url |
 | Server signature | Ed25519 over canonical bytes | 64 bytes, base64url no padding |
 | Hashes | SHA-256 | lowercase hex (64 chars) |
+
+### 1.9 Free-text reasons are permanent
+
+Reasons and notes (suspend reason, invite and assignment revoke reasons, post-freeze invite reason, closure
+dispute note) are written into the ledger, which can never be edited. They must not contain personal details
+(names, phone numbers, addresses). Interfaces show this hint beside every reason field. Max 500 characters.
 
 ---
 
@@ -547,7 +556,7 @@ Capture record
 ```
 
 Server checks, in this order (first failure wins):
-1. Auth; caller is OFFICER; org APPROVED.
+1. Auth; caller is OFFICER; org APPROVED; election `phase` is `POLLING` or `CLOSED` (else `ELECTION_NOT_ACTIVE`).
 2. `capture` parses and validates (integers ≥ 0, `pu_code` matches `^SIM-\d{5}$`).
 3. `key_fingerprint` belongs to the caller's **active** device → else `DEVICE_REVOKED`.
 4. Signature verifies → else `SIGNATURE_INVALID`.
@@ -602,7 +611,7 @@ Rejections after step 2 also append ledger `UPLOAD_REJECTED` with the error code
 }
 ```
 - `status`: `QUEUED | PROCESSING | EXTRACTED | FAILED`. `fields` is `[]` until `EXTRACTED`.
-- `field` values: `pu_code` (value as string in `final`), `registered`, `accredited`, `votes_A` … `votes_E`,
+- `field` values: `pu_code` (stored as its number, e.g. 12; rendered in every value slot as `"SIM-00012"`), `registered`, `accredited`, `votes_A` … `votes_E`,
   `rejected`, `total_valid`, `total_cast`.
 - `image_url` is a short-lived (10 min) signed link.
 

@@ -29,6 +29,9 @@ PLATFORM_ORG_NAME = "TallyTrail Platform"
 SUSPEND_REASON_MIN = 10
 
 VALIDATION_MESSAGE = "The request failed validation."
+# Case-insensitive unique index on organizations(lower(name)) (schema v1.4).
+NAME_INDEX = "organizations_name_lower_unique"
+NAME_TAKEN = {"field": "name", "issue": "already taken"}
 CONFLICT_MESSAGE = "Some values are already in use."
 NOT_FOUND_MESSAGE = "The resource was not found."
 
@@ -103,7 +106,7 @@ async def request_org(session: AsyncSession, raw: OrgRequest) -> OrgRequestResul
     async with session.begin():
         conflicts = []
         if await orgs_repo.name_taken(session, request.name):
-            conflicts.append({"field": "name", "issue": "already used by another organisation"})
+            conflicts.append(NAME_TAKEN)
         if await orgs_repo.email_taken(session, request.admin_email):
             conflicts.append({"field": "admin.email", "issue": "already used"})
         if request.party_label and await orgs_repo.party_label_taken(session, request.party_label):
@@ -131,7 +134,8 @@ async def request_org(session: AsyncSession, raw: OrgRequest) -> OrgRequestResul
                 )
                 await orgs_repo.add(session, admin)
         except IntegrityError as exc:  # a concurrent request took the name, email or label
-            raise AppError(ErrorCode.CONFLICT, CONFLICT_MESSAGE) from exc
+            details = [NAME_TAKEN] if NAME_INDEX in str(exc.orig) else None
+            raise AppError(ErrorCode.CONFLICT, CONFLICT_MESSAGE, details=details) from exc
         await ledger_append(
             session,
             EventType.ORG_REQUESTED,
