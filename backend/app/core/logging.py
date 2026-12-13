@@ -10,7 +10,9 @@ from datetime import UTC, datetime
 _request_id: ContextVar[str | None] = ContextVar("request_id", default=None)
 
 # Extra fields copied from a log record into the JSON line when present.
-_EXTRA_FIELDS = ("path", "method", "status", "duration_ms")
+_EXTRA_FIELDS = (
+    "path", "method", "status", "duration_ms", "job_id", "kind", "attempt", "outcome",
+)  # fmt: skip
 
 
 def get_request_id() -> str | None:
