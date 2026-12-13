@@ -1,6 +1,11 @@
-# TallyTrail API contract v1.2
+# TallyTrail API contract v1.4
 
 Status: approved for build, 13 Dec 2026.
+
+Changes in v1.4: invite accept lists `ACCOUNT_DISABLED` and `CONFLICT`; code matching maps I/L → 1 and O → 0 (§7).
+
+Changes in v1.3: free-text reasons are permanent (§1.9); uploads only during POLLING or CLOSED (§8);
+`pu_code` stored as its number (§8).
 
 Changes in v1.2: signed-link routes added to §13; invite rules clarified (open-invite conflict, revoke
 conflict, lazy expiry); org names unique case-insensitively; suspend allowed from PENDING or APPROVED.
@@ -131,6 +136,12 @@ JS: stringify with keys sorted recursively, then UTF-8 encode.
 | Server key | Ed25519 | Public key raw 32 bytes, base64url |
 | Server signature | Ed25519 over canonical bytes | 64 bytes, base64url no padding |
 | Hashes | SHA-256 | lowercase hex (64 chars) |
+
+### 1.9 Free-text reasons are permanent
+
+Reasons and notes (suspend reason, invite and assignment revoke reasons, post-freeze invite reason, closure
+dispute note) are written into the ledger, which can never be edited. They must not contain personal details
+(names, phone numbers, addresses). Interfaces show this hint beside every reason field. Max 500 characters.
 
 ---
 
@@ -472,12 +483,16 @@ Request (officer)
 ```
 - OFFICER invite: `secret` = 6-digit PIN (not all the same digit, not 123456 or 654321).
 - ORG_ADMIN invite: `secret` = password, 12–128 characters.
-- Code is matched case-insensitively with dashes ignored.
+- Code is matched case-insensitively with dashes and spaces ignored; `I` and `L` are read as `1`, `O` as `0`
+  (Crockford base32), so a hand-copied code still works.
 
 201: same body as `POST /auth/login` (the new user is logged in).
 Effects: creates the user (pseudonym `OFF-xxxxxx` or `ADM-xxxxxx`, 6 lowercase hex), and for OFFICER the
 assignment (copying `is_post_freeze`). Invite becomes `ACCEPTED`.
-Errors: `INVITE_CODE_INVALID`, `ALREADY_ASSIGNED`, `VALIDATION_FAILED`, `RATE_LIMITED`.
+Errors: `INVITE_CODE_INVALID`, `ALREADY_ASSIGNED`, `VALIDATION_FAILED`, `RATE_LIMITED`,
+`ACCOUNT_DISABLED` (the org is no longer approved), `CONFLICT` (the email or phone was registered by someone else
+after the invite was proposed; `details` names the field). Accepting does not write a `LOGIN` entry;
+`INVITE_ACCEPTED` records it.
 Ledger: `INVITE_ACCEPTED`, `ASSIGNMENT_CREATED`.
 
 ### GET `/org/assignments` — ORG_ADMIN
@@ -547,7 +562,7 @@ Capture record
 ```
 
 Server checks, in this order (first failure wins):
-1. Auth; caller is OFFICER; org APPROVED.
+1. Auth; caller is OFFICER; org APPROVED; election `phase` is `POLLING` or `CLOSED` (else `ELECTION_NOT_ACTIVE`).
 2. `capture` parses and validates (integers ≥ 0, `pu_code` matches `^SIM-\d{5}$`).
 3. `key_fingerprint` belongs to the caller's **active** device → else `DEVICE_REVOKED`.
 4. Signature verifies → else `SIGNATURE_INVALID`.
@@ -602,7 +617,7 @@ Rejections after step 2 also append ledger `UPLOAD_REJECTED` with the error code
 }
 ```
 - `status`: `QUEUED | PROCESSING | EXTRACTED | FAILED`. `fields` is `[]` until `EXTRACTED`.
-- `field` values: `pu_code` (value as string in `final`), `registered`, `accredited`, `votes_A` … `votes_E`,
+- `field` values: `pu_code` (stored as its number, e.g. 12; rendered in every value slot as `"SIM-00012"`), `registered`, `accredited`, `votes_A` … `votes_E`,
   `rejected`, `total_valid`, `total_cast`.
 - `image_url` is a short-lived (10 min) signed link.
 

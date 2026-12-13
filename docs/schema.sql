@@ -1,6 +1,6 @@
 -- TallyTrail database schema (PostgreSQL 16)
 -- Team Prime Logic, #AI4Elections Hackathon, Track 2
--- v1.3, 13 Dec 2026. Matches docs/api-contract.md v1.0. Synthetic data only.
+-- v1.4, 13 Dec 2026. Matches docs/api-contract.md v1.0. Synthetic data only.
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
@@ -34,6 +34,7 @@ CREATE TABLE organizations (
     CHECK ((type = 'PARTY') = (party_label IS NOT NULL))
 );
 CREATE UNIQUE INDEX organizations_party_label_unique ON organizations (party_label) WHERE party_label IS NOT NULL;
+CREATE UNIQUE INDEX organizations_name_lower_unique ON organizations (lower(name));
 
 CREATE TABLE users (
     id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),

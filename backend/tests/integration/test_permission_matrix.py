@@ -40,6 +40,21 @@ BODIES: dict[tuple[str, str], dict[str, Any]] = {
         },
     },
     ("POST", "/api/v1/platform/orgs/{org_id}/suspend"): {"reason": "Suspended for matrix test"},
+    ("POST", "/api/v1/platform/elections"): {
+        "name": "Matrix Election",
+        "polls_open_at": "2026-12-14T07:30:00Z",
+        "polls_close_at": "2026-12-14T13:30:00Z",
+        "roster_freeze_at": None,
+        "auto_reveal_after_hours": 24,
+    },
+    ("POST", "/api/v1/org/invites"): {
+        "role": "ORG_ADMIN",
+        "invitee_name": "Matrix Invitee",
+        "invitee_email": "matrix-invitee@example.org",
+        "invitee_phone": None,
+        "reason": None,
+    },
+    ("POST", "/api/v1/invites/accept"): {"code": "TT-0000-0000-0000", "secret": "482913"},
 }
 
 

@@ -6,7 +6,7 @@ Reused by later tasks.
 import secrets
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
-from typing import Any
+from typing import Any, Literal
 
 from httpx import AsyncClient
 
@@ -81,12 +81,27 @@ async def make_user(
     return user
 
 
+ElectionPhaseName = Literal["BEFORE_FREEZE", "FROZEN", "POLLING", "CLOSED"]
+
+
 async def make_election(
     polls_open_at: datetime = POLLS_OPEN,
     hours_open: int = 6,
     freeze_hours_before: int = 48,
     name: str = "Demo Governorship Election 2026",
+    phase: ElectionPhaseName | None = None,
 ) -> Election:
+    """An election at fixed times, or, with `phase`, times around utcnow() so that the election
+    is in that phase now (each boundary at least an hour away)."""
+    if phase is not None:
+        now = utcnow()
+        open_offset = {
+            "BEFORE_FREEZE": timedelta(hours=freeze_hours_before + 1),
+            "FROZEN": timedelta(hours=1),
+            "POLLING": -timedelta(hours=1),
+            "CLOSED": -timedelta(hours=hours_open + 1),
+        }[phase]
+        polls_open_at = now + open_offset
     election = Election(
         name=name,
         polls_open_at=polls_open_at,

@@ -1,5 +1,5 @@
 # TallyTrail developer commands. Requires Docker Compose and uv.
-.PHONY: up down logs test test-fast lint fmt migrate load-units db-clean-scratch
+.PHONY: up down logs test test-image test-fast lint fmt migrate load-units db-clean-scratch
 
 # Stop Git Bash on Windows from rewriting container paths such as /data into Windows paths.
 export MSYS_NO_PATHCONV := 1
@@ -13,10 +13,14 @@ down:
 logs:
 	docker compose logs -f
 
-# Runs pytest against tallytrail_test in the api-test container (Dockerfile "dev" stage,
-# dev dependencies baked in). --build picks up code changes; the dependency layer stays cached.
+# Runs pytest against tallytrail_test in the api-test container (Dockerfile "dev" stage, dev
+# dependencies baked in). The source is volume-mounted, so code changes need no rebuild.
+# After changing dependencies (pyproject.toml / uv.lock) or the Dockerfile, run `make test-image`.
 test:
-	docker compose --profile test run --rm -T --build api-test pytest $(PYTEST_ARGS)
+	docker compose --profile test run --rm -T api-test pytest $(PYTEST_ARGS)
+
+test-image:
+	docker compose --profile test build api-test
 
 # Quick local loop: pytest on the host (uv) against the Compose db on localhost:5433, skipping
 # tests marked slow (schema comparisons). `make test` and CI still run everything.

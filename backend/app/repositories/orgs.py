@@ -30,11 +30,6 @@ async def email_taken(session: AsyncSession, email: str) -> bool:
     return bool(result.scalar())
 
 
-async def pseudonym_taken(session: AsyncSession, pseudonym: str) -> bool:
-    result = await session.execute(select(exists().where(User.pseudonym == pseudonym)))
-    return bool(result.scalar())
-
-
 async def get_for_update(session: AsyncSession, org_id: uuid.UUID) -> Organization | None:
     """The organisation row, locked until the end of the transaction."""
     result = await session.execute(

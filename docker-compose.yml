@@ -70,6 +70,13 @@ services:
       - ./data:/data:ro
       - ./docs:/docs:ro
       - ./.env.example:/.env.example:ro
+      # Live source, so code-only changes need no image rebuild. Only these paths are mounted:
+      # mounting all of ./backend at /app would hide the image's /app/.venv.
+      - ./backend/app:/app/app
+      - ./backend/tests:/app/tests
+      - ./backend/migrations:/app/migrations
+      - ./backend/alembic.ini:/app/alembic.ini:ro
+      - ./backend/pyproject.toml:/app/pyproject.toml:ro
 
 volumes:
   pgdata:

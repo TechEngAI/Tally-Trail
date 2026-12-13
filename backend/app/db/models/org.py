@@ -30,6 +30,8 @@ class Organization(Base):
             unique=True,
             postgresql_where=text("party_label IS NOT NULL"),
         ),
+        # Names are unique case-insensitively (schema v1.4).
+        Index("organizations_name_lower_unique", text("lower(name)"), unique=True),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
