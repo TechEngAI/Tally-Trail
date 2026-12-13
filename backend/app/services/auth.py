@@ -76,9 +76,10 @@ async def _profile(session: AsyncSession, user: User, org: Organization) -> User
     return UserProfile(user=user, org=org, assignments=assignments, device=device)
 
 
-async def _issue_tokens(
+async def issue_tokens(
     session: AsyncSession, user: User, org: Organization, now: datetime
 ) -> AuthResult:
+    """Access token, a new refresh-token row (in the caller's transaction) and the profile."""
     settings = get_settings()
     access, expires_in = create_access_token(
         TokenSubject(user.id, org.id, user.role.value, user.pseudonym), now
@@ -157,7 +158,7 @@ async def login(
     now = utcnow()
     async with session.begin():
         await users_repo.record_login(session, user.id, now, new_hash)
-        result = await _issue_tokens(session, user, org, now)
+        result = await issue_tokens(session, user, org, now)
         await ledger_append(session, EventType.LOGIN, user.pseudonym, {"user": user.pseudonym})
     await rate_limit.reset_committed(session_factory, id_bucket, window)
     return result
@@ -186,7 +187,7 @@ async def refresh(session: AsyncSession, plain_token: str) -> AuthResult:
             user, org = found
             _ensure_enabled(user, org)
             await tokens_repo.revoke(session, token.id, now)
-            result = await _issue_tokens(session, user, org, now)
+            result = await issue_tokens(session, user, org, now)
     if reuse_detected:  # the revocations above are committed before refusing
         raise AppError(ErrorCode.REFRESH_INVALID, REFRESH_INVALID_MESSAGE)
     return result

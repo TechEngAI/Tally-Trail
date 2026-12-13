@@ -36,6 +36,20 @@ def normalise_email(raw: str, field: str = "email") -> str:
     return email
 
 
+def normalise_phone(raw: str, field: str = "phone") -> str:
+    """E.164 phone with spaces removed. Raises AppError(VALIDATION_FAILED) naming `field`."""
+    phone = re.sub(r"\s+", "", raw)
+    if not PHONE_PATTERN.match(phone):
+        raise AppError(
+            ErrorCode.VALIDATION_FAILED,
+            "The request failed validation.",
+            details=[
+                {"field": field, "issue": "must be an E.164 phone number such as +2348030000001"}
+            ],
+        )
+    return phone
+
+
 def normalise_identifier(raw: str) -> Identifier:
     """Email (contains @): trimmed and lowercased. Otherwise E.164 phone with spaces removed.
 

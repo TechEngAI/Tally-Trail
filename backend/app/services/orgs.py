@@ -9,7 +9,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.errors import AppError, ErrorCode
-from app.core.ids import new_pseudonym
 from app.core.pagination import PageParams, page
 from app.core.passwords import hash_secret
 from app.core.time import utcnow
@@ -21,10 +20,10 @@ from app.repositories import orgs as orgs_repo
 from app.services import rate_limit
 from app.services.auth import Principal
 from app.services.identity import normalise_email
+from app.services.pseudonyms import unique_pseudonym
 
 ORG_REQUEST_WINDOW_SECONDS = 3600
 ORG_REQUEST_LIMIT = 10
-PSEUDONYM_ATTEMPTS = 5
 PLATFORM_ORG_NAME = "TallyTrail Platform"
 SUSPEND_REASON_MIN = 10
 
@@ -90,14 +89,6 @@ def validate_org_request(request: OrgRequest) -> OrgRequest:
     )
 
 
-async def _unique_pseudonym(session: AsyncSession, prefix: Literal["OFF", "ADM"]) -> str:
-    for _ in range(PSEUDONYM_ATTEMPTS):
-        candidate = new_pseudonym(prefix)
-        if not await orgs_repo.pseudonym_taken(session, candidate):
-            return candidate
-    raise RuntimeError("could not allocate a unique pseudonym")
-
-
 async def request_org(session: AsyncSession, raw: OrgRequest) -> OrgRequestResult:
     """Create a PENDING organisation and its first ORG_ADMIN. Raises VALIDATION_FAILED or
     CONFLICT (details name every field already in use)."""
@@ -114,7 +105,7 @@ async def request_org(session: AsyncSession, raw: OrgRequest) -> OrgRequestResul
         if conflicts:
             raise AppError(ErrorCode.CONFLICT, CONFLICT_MESSAGE, details=conflicts)
 
-        pseudonym = await _unique_pseudonym(session, "ADM")
+        pseudonym = await unique_pseudonym(session, "ADM")
         org = Organization(
             name=request.name,
             type=OrgType(request.type),
@@ -248,7 +239,7 @@ async def create_platform_admin(
                 approved_at=utcnow(),
             )
             await orgs_repo.add(session, org)
-        pseudonym = await _unique_pseudonym(session, "ADM")
+        pseudonym = await unique_pseudonym(session, "ADM")
         await orgs_repo.add(
             session,
             User(

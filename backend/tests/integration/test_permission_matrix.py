@@ -47,6 +47,14 @@ BODIES: dict[tuple[str, str], dict[str, Any]] = {
         "roster_freeze_at": None,
         "auto_reveal_after_hours": 24,
     },
+    ("POST", "/api/v1/org/invites"): {
+        "role": "ORG_ADMIN",
+        "invitee_name": "Matrix Invitee",
+        "invitee_email": "matrix-invitee@example.org",
+        "invitee_phone": None,
+        "reason": None,
+    },
+    ("POST", "/api/v1/invites/accept"): {"code": "TT-0000-0000-0000", "secret": "482913"},
 }
 
 
