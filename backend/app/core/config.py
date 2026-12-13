@@ -49,6 +49,9 @@ class Settings(BaseSettings):
     cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
     log_level: str = "INFO"
     trust_proxy_headers: bool = False
+    worker_concurrency: int = Field(default=4, ge=1, le=64)
+    worker_poll_seconds: float = Field(default=1.0, gt=0)
+    worker_stale_seconds: int = Field(default=600, ge=1)
     groq_api_key: SecretStr | None = None
     anthropic_api_key: SecretStr | None = None
     anchor_repo: str | None = None

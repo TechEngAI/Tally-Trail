@@ -23,15 +23,16 @@ class HealthStatus:
 
 
 async def check_health(engine: AsyncEngine, version: str) -> HealthStatus:
-    """Report health; the database is "down" if SELECT 1 fails or takes over 2 s. Never raises."""
+    """Report health and queue depth (PENDING + RUNNING jobs); the database is "down" if the
+    check fails or takes over 2 s. Never raises."""
     try:
         async with asyncio.timeout(DB_TIMEOUT_SECONDS):
-            await health_repo.ping(engine)
+            queue_depth = await health_repo.ping_and_queue_depth(engine)
         db_ok = True
     except Exception:  # any failure means the database is unavailable
         logger.warning("health check: database unreachable", exc_info=True)
         db_ok = False
-    queue_depth = 0  # TODO(BE-11): count PENDING jobs once the job queue exists.
+        queue_depth = 0
     return HealthStatus(
         status="ok" if db_ok else "degraded",
         db="ok" if db_ok else "down",
