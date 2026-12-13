@@ -18,7 +18,8 @@ ROUTES: tuple[Route, ...] = (
     # §4 Auth
     Route("POST", "/auth/login", 200, "post_auth_login", public=True),
     Route("POST", "/auth/refresh", 200, "post_auth_refresh", public=True),
-    Route("POST", "/auth/logout", 204, None),
+    # Public since contract v1.1: the refresh token is the authority.
+    Route("POST", "/auth/logout", 204, None, public=True),
     Route("GET", "/me", 200, "get_me"),
     # §5 Organisations
     Route("POST", "/orgs/requests", 201, "post_orgs_requests", public=True),

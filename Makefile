@@ -1,5 +1,5 @@
 # TallyTrail developer commands. Requires Docker Compose and uv.
-.PHONY: up down logs test lint fmt migrate load-units db-clean-scratch
+.PHONY: up down logs test test-fast lint fmt migrate load-units db-clean-scratch
 
 # Stop Git Bash on Windows from rewriting container paths such as /data into Windows paths.
 export MSYS_NO_PATHCONV := 1
@@ -16,7 +16,17 @@ logs:
 # Runs pytest against tallytrail_test in the api-test container (Dockerfile "dev" stage,
 # dev dependencies baked in). --build picks up code changes; the dependency layer stays cached.
 test:
-	docker compose --profile test run --rm -T --build api-test pytest
+	docker compose --profile test run --rm -T --build api-test pytest $(PYTEST_ARGS)
+
+# Quick local loop: pytest on the host (uv) against the Compose db on localhost:5433, skipping
+# tests marked slow (schema comparisons). `make test` and CI still run everything.
+# Credentials come from .env (POSTGRES_USER / POSTGRES_PASSWORD).
+-include .env
+FAST_TEST_DATABASE_URL = postgresql+asyncpg://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@localhost:5433/tallytrail_test
+
+# The recipe is not echoed (@) because the URL contains the database password.
+test-fast:
+	@cd backend && TEST_DATABASE_URL="$(FAST_TEST_DATABASE_URL)" uv run pytest -m "not slow" $(PYTEST_ARGS)
 
 lint:
 	cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy

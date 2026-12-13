@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
-from app.db.session import get_engine
+from tests.db import get_engine
 from tests.integration.db_helpers import (
     insert_assignment,
     insert_election,

@@ -15,7 +15,7 @@ from app.core.passwords import hash_secret
 from app.core.time import utcnow
 from app.db.enums import InviteStatus, OrgStatus, OrgType, UserRole
 from app.db.models import Assignment, Device, Election, Invite, Organization, User
-from app.db.session import get_sessionmaker
+from tests.db import get_sessionmaker
 
 DEFAULT_PASSWORD = "correct horse battery staple"  # noqa: S105 (test value)
 DEFAULT_PIN = "482913"
@@ -161,3 +161,9 @@ async def login(client: AsyncClient, identifier: str, secret: str) -> dict[str, 
 
 def auth_header(tokens: dict[str, Any]) -> dict[str, str]:
     return {"Authorization": f"Bearer {tokens['access_token']}"}
+
+
+async def make_platform_admin(email: str | None = None) -> User:
+    """A PLATFORM_ADMIN in the PLATFORM organisation (created per call)."""
+    org = await make_org(OrgType.PLATFORM, status=OrgStatus.APPROVED)
+    return await make_user(org, UserRole.PLATFORM_ADMIN, email=email)

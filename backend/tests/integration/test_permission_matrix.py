@@ -17,7 +17,7 @@ from httpx import ASGITransport, AsyncClient
 from app.api.access import OfficerDep, OrgAdminDep, PublicAccess, RoleAccess, public
 from app.api.permissions import PERMISSIONS, PUBLIC, Access
 from app.db.enums import OrgStatus, OrgType, UserRole
-from app.main import create_app
+from tests.db import create_app
 from tests.factories import DEFAULT_PASSWORD, DEFAULT_PIN, auth_header, login, make_org, make_user
 
 ACCESS_ERROR_CODES = {"AUTH_REQUIRED", "FORBIDDEN", "ORG_PENDING"}
@@ -29,6 +29,17 @@ BODIES: dict[tuple[str, str], dict[str, Any]] = {
     ("POST", "/api/v1/auth/login"): {"identifier": "nobody@example.org", "secret": "x"},
     ("POST", "/api/v1/auth/refresh"): {"refresh_token": "not-a-token"},
     ("POST", "/api/v1/auth/logout"): {"refresh_token": "not-a-token"},
+    ("POST", "/api/v1/orgs/requests"): {
+        "name": "Matrix Observer Group",
+        "type": "OBSERVER",
+        "party_label": None,
+        "admin": {
+            "display_name": "Matrix Admin",
+            "email": "matrix-admin@example.org",
+            "password": "matrix-password-123",
+        },
+    },
+    ("POST", "/api/v1/platform/orgs/{org_id}/suspend"): {"reason": "Suspended for matrix test"},
 }
 
 

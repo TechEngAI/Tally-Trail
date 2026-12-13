@@ -20,8 +20,8 @@ from httpx import ASGITransport, AsyncClient  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncSession  # noqa: E402
 
 from app.core.config import get_settings  # noqa: E402
-from app.db.session import get_engine, get_sessionmaker  # noqa: E402
-from app.main import create_app  # noqa: E402
+from app.db.session import get_engine  # noqa: E402
+from tests.db import create_app, get_sessionmaker  # noqa: E402
 
 get_settings.cache_clear()
 

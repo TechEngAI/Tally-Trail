@@ -16,12 +16,16 @@ from pathlib import Path
 
 import pytest
 
-from app.db.session import get_sessionmaker
 from app.ledger import EventType, append, keys
 from app.ledger import service as ledger_service
 from app.ledger.merkle import merkle_proof, merkle_root, verify_proof
 from app.ledger.verify import EntryRecord, verify_chain
 from app.repositories import ledger as ledger_repo
+from tests.db import get_sessionmaker
+
+# Needs ledger seq to start at 1, which only the truncate-based cleanup guarantees
+# (sequences are not transactional, so rolled-back tests still advance them).
+pytestmark = pytest.mark.committing
 
 VECTOR_PATH = Path(__file__).resolve().parents[1] / "vectors" / "ledger_v1.json"
 

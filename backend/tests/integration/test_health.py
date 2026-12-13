@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.api.deps import get_db_engine
 from app.core.config import get_settings
-from app.main import create_app
+from tests.db import create_app
 
 
 async def test_health_returns_contract_body(client: AsyncClient) -> None:

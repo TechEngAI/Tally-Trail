@@ -125,7 +125,12 @@ expiry (derived from `expires_at`), and operator seed commands (`load-units`, `c
 ## 9. Testing rules
 
 - Tests run against a real Postgres database `tallytrail_test` (created by Docker Compose).
-- Each test runs in a transaction that is rolled back, or on a freshly truncated database.
+- **Isolation (since HK-02):** each test runs inside one outer transaction that is rolled back; service
+  `session.begin()` calls become savepoints. Import `create_app`, `get_sessionmaker` and `get_engine` from
+  `tests.db`, never from `app.*`, in tests.
+- Mark a test `@pytest.mark.committing` **only** if it needs real commits (concurrency across sessions,
+  subprocesses, sequence values). Those run on a truncated database instead. Mark slow tests `@pytest.mark.slow`.
+- Use `make test-fast` while working; run `make test` before the report.
 - Name tests after behaviour: `test_self_approval_is_refused`.
 - Every "Done when" item in the task prompt becomes at least one named test.
 - No network calls in tests. External services (OCR) are faked behind an interface.

@@ -8,11 +8,11 @@ from sqlalchemy import select
 
 from app.core.time import from_iso, to_iso
 from app.db.models import LedgerEntry
-from app.db.session import get_sessionmaker
 from app.ledger import EventType, append, keys
 from app.ledger.constants import ZERO_HASH
 from app.ledger.verify import EntryRecord, VerifyResult, payload_hash, verify_chain
 from app.repositories import ledger as ledger_repo
+from tests.db import get_sessionmaker
 
 ALL = (0, 2**62)
 
@@ -60,6 +60,7 @@ async def test_latest_returns_last_entry() -> None:
         assert found.seq == last.seq
 
 
+@pytest.mark.committing
 async def test_concurrent_appends_do_not_fork() -> None:
     await asyncio.gather(*(append_committed(i=i) for i in range(20)))
     records = await read_records()
