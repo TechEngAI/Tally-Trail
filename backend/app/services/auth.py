@@ -23,6 +23,7 @@ from app.db.enums import OrgStatus, OrgType, UserRole
 from app.db.models import Assignment, Device, Organization, PollingUnit, User
 from app.ledger import EventType
 from app.ledger import append as ledger_append
+from app.repositories import devices as devices_repo
 from app.repositories import refresh_tokens as tokens_repo
 from app.repositories import users as users_repo
 from app.services import rate_limit
@@ -72,7 +73,7 @@ def _ensure_enabled(user: User, org: Organization) -> None:
 
 async def _profile(session: AsyncSession, user: User, org: Organization) -> UserProfile:
     assignments = await users_repo.active_assignments(session, user.id)
-    device = await users_repo.active_device(session, user.id)
+    device = await devices_repo.get_active_for_user(session, user.id)
     return UserProfile(user=user, org=org, assignments=assignments, device=device)
 
 

@@ -36,7 +36,8 @@ class OrgRequestOut(BaseModel):
 
 
 class SuspendIn(BaseModel):
-    reason: Annotated[str, StringConstraints(max_length=1000)]
+    # Reasons are permanent ledger text, max 500 characters (contract §1.9).
+    reason: Annotated[str, StringConstraints(max_length=500)]
 
 
 def org_out(org: Organization) -> Org:

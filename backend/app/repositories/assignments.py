@@ -14,7 +14,8 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import Assignment
+from app.core.pagination import Cursor, apply_keyset
+from app.db.models import Assignment, PollingUnit, User
 
 
 async def get_active_for_unit(
@@ -30,3 +31,53 @@ async def get_active_for_unit(
         )
     )
     return result.scalar_one_or_none()
+
+
+async def get_for_update(
+    session: AsyncSession, *, org_id: uuid.UUID, assignment_id: uuid.UUID
+) -> Assignment | None:
+    """The org's assignment, locked; None if missing or another org's."""
+    result = await session.execute(
+        select(Assignment)
+        .where(Assignment.id == assignment_id, Assignment.org_id == org_id)
+        .with_for_update()
+    )
+    return result.scalar_one_or_none()
+
+
+async def get_detail(
+    session: AsyncSession, *, org_id: uuid.UUID, assignment_id: uuid.UUID
+) -> tuple[Assignment, PollingUnit, User] | None:
+    """The org's assignment with its unit and user."""
+    result = await session.execute(
+        select(Assignment, PollingUnit, User)
+        .join(PollingUnit, Assignment.pu_id == PollingUnit.pu_id)
+        .join(User, Assignment.user_id == User.id)
+        .where(Assignment.id == assignment_id, Assignment.org_id == org_id)
+    )
+    row = result.first()
+    return (row[0], row[1], row[2]) if row else None
+
+
+async def list_for_org(
+    session: AsyncSession,
+    *,
+    org_id: uuid.UUID,
+    active: bool,
+    pu_id: str | None,
+    cursor: Cursor | None,
+    limit: int,
+) -> list[tuple[Assignment, PollingUnit, User]]:
+    """The org's assignments (active or revoked), newest first (keyset), limit + 1 rows."""
+    stmt = (
+        select(Assignment, PollingUnit, User)
+        .join(PollingUnit, Assignment.pu_id == PollingUnit.pu_id)
+        .join(User, Assignment.user_id == User.id)
+        .where(Assignment.org_id == org_id)
+        .where(Assignment.revoked_at.is_(None) if active else Assignment.revoked_at.is_not(None))
+    )
+    if pu_id is not None:
+        stmt = stmt.where(Assignment.pu_id == pu_id)
+    stmt = apply_keyset(stmt, Assignment.assigned_at, Assignment.id, cursor, "desc", limit)
+    result = await session.execute(stmt)
+    return [(row[0], row[1], row[2]) for row in result]

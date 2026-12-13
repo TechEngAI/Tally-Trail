@@ -6,7 +6,7 @@ from datetime import datetime
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import Assignment, Device, Organization, PollingUnit, User
+from app.db.models import Assignment, Organization, PollingUnit, User
 
 
 async def find_by_email(session: AsyncSession, email: str) -> tuple[User, Organization] | None:
@@ -55,14 +55,6 @@ async def active_assignments(
         .order_by(Assignment.assigned_at, Assignment.id)
     )
     return [(row[0], row[1]) for row in result]
-
-
-async def active_device(session: AsyncSession, user_id: uuid.UUID) -> Device | None:
-    """The user's non-revoked device, if any."""
-    result = await session.execute(
-        select(Device).where(Device.user_id == user_id, Device.revoked_at.is_(None))
-    )
-    return result.scalar_one_or_none()
 
 
 async def record_login(

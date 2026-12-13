@@ -55,6 +55,15 @@ BODIES: dict[tuple[str, str], dict[str, Any]] = {
         "reason": None,
     },
     ("POST", "/api/v1/invites/accept"): {"code": "TT-0000-0000-0000", "secret": "482913"},
+    ("POST", "/api/v1/devices"): {
+        "public_key_jwk": {
+            "kty": "EC",
+            "crv": "P-256",
+            "x": "f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU",
+            "y": "x_FEzRu9m36HLN_tue659LNpXW6pCyStikYjKIWI5a0",
+        }
+    },
+    ("POST", "/api/v1/org/assignments/{assignment_id}/revoke"): {"reason": "Matrix revoke reason"},
 }
 
 
