@@ -1,6 +1,8 @@
-# TallyTrail API contract v1.3
+# TallyTrail API contract v1.4
 
 Status: approved for build, 13 Dec 2026.
+
+Changes in v1.4: invite accept lists `ACCOUNT_DISABLED` and `CONFLICT`; code matching maps I/L → 1 and O → 0 (§7).
 
 Changes in v1.3: free-text reasons are permanent (§1.9); uploads only during POLLING or CLOSED (§8);
 `pu_code` stored as its number (§8).
@@ -481,12 +483,16 @@ Request (officer)
 ```
 - OFFICER invite: `secret` = 6-digit PIN (not all the same digit, not 123456 or 654321).
 - ORG_ADMIN invite: `secret` = password, 12–128 characters.
-- Code is matched case-insensitively with dashes ignored.
+- Code is matched case-insensitively with dashes and spaces ignored; `I` and `L` are read as `1`, `O` as `0`
+  (Crockford base32), so a hand-copied code still works.
 
 201: same body as `POST /auth/login` (the new user is logged in).
 Effects: creates the user (pseudonym `OFF-xxxxxx` or `ADM-xxxxxx`, 6 lowercase hex), and for OFFICER the
 assignment (copying `is_post_freeze`). Invite becomes `ACCEPTED`.
-Errors: `INVITE_CODE_INVALID`, `ALREADY_ASSIGNED`, `VALIDATION_FAILED`, `RATE_LIMITED`.
+Errors: `INVITE_CODE_INVALID`, `ALREADY_ASSIGNED`, `VALIDATION_FAILED`, `RATE_LIMITED`,
+`ACCOUNT_DISABLED` (the org is no longer approved), `CONFLICT` (the email or phone was registered by someone else
+after the invite was proposed; `details` names the field). Accepting does not write a `LOGIN` entry;
+`INVITE_ACCEPTED` records it.
 Ledger: `INVITE_ACCEPTED`, `ASSIGNMENT_CREATED`.
 
 ### GET `/org/assignments` — ORG_ADMIN
