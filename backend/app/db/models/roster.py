@@ -16,6 +16,7 @@ class Invite(Base):
     __table_args__ = (
         CheckConstraint("role IN ('ORG_ADMIN','OFFICER')", name="role_values"),
         CheckConstraint("invitee_email IS NOT NULL OR invitee_phone IS NOT NULL", name="contact"),
+        CheckConstraint("invitee_email = lower(invitee_email)", name="invitee_email_lowercase"),
         CheckConstraint(
             "role = 'ORG_ADMIN' OR (pu_id IS NOT NULL AND election_id IS NOT NULL)",
             name="officer_has_unit",

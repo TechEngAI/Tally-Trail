@@ -119,8 +119,8 @@ inside the same transaction. If the ledger write fails, the whole action rolls b
 `actor` is a pseudonym or `"system"`. Payloads never contain secrets or names.
 
 **Exemptions (no ledger entry):** session-token housekeeping (`/auth/refresh`, `/auth/logout`),
-failed logins (they are rate-limit counters, not decisions), rate-limit counter writes, and operator
-seed commands (`load-units`). `LOGIN` on success **is** recorded.
+failed logins (they are rate-limit counters, not decisions), rate-limit counter writes, lazy invite
+expiry (derived from `expires_at`), and operator seed commands (`load-units`, `create-platform-admin`). `LOGIN` on success **is** recorded.
 
 ## 9. Testing rules
 
