@@ -1,0 +1,67 @@
+export const en = {
+  brand: "TallyTrail",
+  welcome: {
+    title: "Protect the integrity of each result sheet.",
+    subtitle: "Capture and verify your assigned polling-unit records securely.",
+    acceptInvite: "Accept invite",
+    signIn: "I already have an account",
+  },
+  invite: {
+    title: "Accept your invite",
+    explanation: "Enter the one-time code from your organisation admin.",
+    codeLabel: "Invite code",
+    pinLabel: "Create a 6-digit PIN",
+    confirmPinLabel: "Confirm PIN",
+    codePlaceholder: "TT-7KQ2-M9XD-4RPA",
+    pinRules: "Use six digits. Avoid repeated digits and 123456 or 654321.",
+    submit: "Continue",
+    registering: "Registering this phone",
+    retryRegistration: "Retry phone registration",
+    invalidCode:
+      "This code is wrong, expired or already used. Ask your admin for a new one.",
+    pinMismatch: "The PINs do not match.",
+    invalidPin:
+      "Use six digits; repeated digits and 123456 or 654321 are not allowed.",
+  },
+  login: {
+    title: "Sign in",
+    explanation: "Use the phone number and PIN linked to your officer account.",
+    identifierLabel: "Phone number",
+    pinLabel: "PIN",
+    submit: "Sign in",
+  },
+  unlock: {
+    title: "Welcome back",
+    explanation: "Enter your PIN to restore your secure session.",
+    pinLabel: "PIN",
+    submit: "Unlock",
+    signingIn: "Restoring your session",
+    fullLogin: "Sign in again",
+  },
+  home: {
+    title: "Your assignment",
+    loading: "Loading your assignment",
+    unitLabel: "Polling unit",
+    electionLabel: "Election",
+    assigned: "Assigned",
+    noAssignment: "No polling unit is assigned to this account yet.",
+    keyMissing:
+      "This phone's key was revoked. Register this phone again to get a new key.",
+    signOut: "Sign out",
+    retry: "Try again",
+  },
+  errors: {
+    generic: "Something went wrong. Please try again.",
+    identifierRequired: "Enter the phone number linked to your account.",
+    pinRequired: "Enter your 6-digit PIN.",
+    accountRole: "This app is for officer accounts.",
+    refreshFailed: "Your session could not be restored. Sign in again.",
+    invalidCredentials: "The phone number or PIN is incorrect.",
+    requestFailed: "The request could not be completed.",
+    signInAgain: "Please sign in again.",
+    storedSessionInvalid: "Stored sign-in data is invalid. Sign in again.",
+    network: "Could not connect. Check your connection and try again.",
+    deviceKeyMissing:
+      "This phone does not have the key for its registered device. Ask an admin to revoke it before registering this phone.",
+  },
+} as const;

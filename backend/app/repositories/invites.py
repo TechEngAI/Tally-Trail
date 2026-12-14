@@ -1,14 +1,20 @@
-"""Queries on invites (org-scoped: keyword-only org_id from the Principal) and related lookups."""
+"""Queries on invites (org-scoped: keyword-only org_id from the Principal) and related lookups.
+
+Documented exceptions to org scoping (contract v1.6 §7, platform bootstrap of a second admin):
+`get_any_for_update` and `list_platform_admin_invites` serve PLATFORM_ADMIN routes, whose role is
+the authority across organisations. They only ever return ORG_ADMIN invites to those routes.
+"""
 
 import uuid
 from datetime import datetime
 
 from sqlalchemy import ColumnElement, and_, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import InstrumentedAttribute
 
 from app.core.pagination import Cursor, apply_keyset
-from app.db.enums import InviteStatus
-from app.db.models import Assignment, Election, Invite, PollingUnit, User
+from app.db.enums import InviteStatus, UserRole
+from app.db.models import Assignment, Election, Invite, Organization, PollingUnit, User
 
 OPEN_STATUSES = (InviteStatus.PROPOSED, InviteStatus.APPROVED)
 
@@ -139,3 +145,56 @@ async def get_election(session: AsyncSession, election_id: uuid.UUID) -> Electio
 async def add(session: AsyncSession, *rows: Invite | User | Assignment) -> None:
     session.add_all(rows)
     await session.flush()
+
+
+# ---- platform bootstrap (contract v1.6 §7) ----------------------------------------------------
+
+
+def _active_admin_count(org_id: InstrumentedAttribute[uuid.UUID]) -> ColumnElement[int]:
+    """Correlated count of the org's active ORG_ADMIN users."""
+    return (
+        select(func.count())
+        .select_from(User)
+        .where(User.org_id == org_id, User.role == UserRole.ORG_ADMIN, User.is_active.is_(True))
+        .scalar_subquery()
+    )
+
+
+async def get_any_for_update(session: AsyncSession, invite_id: uuid.UUID) -> Invite | None:
+    """Any org's invite by id, locked (platform routes only)."""
+    result = await session.execute(select(Invite).where(Invite.id == invite_id).with_for_update())
+    return result.scalar_one_or_none()
+
+
+async def lock_org(session: AsyncSession, org_id: uuid.UUID) -> None:
+    """Lock the organisation row until the end of the transaction."""
+    await session.execute(
+        select(Organization.id).where(Organization.id == org_id).with_for_update()
+    )
+
+
+async def count_active_admins(session: AsyncSession, org_id: uuid.UUID) -> int:
+    result = await session.execute(
+        select(func.count())
+        .select_from(User)
+        .where(User.org_id == org_id, User.role == UserRole.ORG_ADMIN, User.is_active.is_(True))
+    )
+    return int(result.scalar_one())
+
+
+async def list_platform_admin_invites(
+    session: AsyncSession,
+    *,
+    status: InviteStatus,
+    now: datetime,
+    cursor: Cursor | None,
+    limit: int,
+) -> list[Invite]:
+    """ORG_ADMIN invites (effective `status`) of one-admin orgs, newest first (limit + 1)."""
+    stmt = select(Invite).where(
+        Invite.role == UserRole.ORG_ADMIN,
+        _effective_status_is(status, now),
+        _active_admin_count(Invite.org_id) == 1,
+    )
+    stmt = apply_keyset(stmt, Invite.created_at, Invite.id, cursor, "desc", limit)
+    return list((await session.execute(stmt)).scalars())

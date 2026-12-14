@@ -56,6 +56,11 @@ services:
     ports:
       - "8090:8090"
 
+  web:
+    build: ./web
+    ports:
+      - "8080:80"
+
   # Test runner (backend image with dev dependencies): make test
   api-test:
     build:

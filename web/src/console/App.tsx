@@ -3,6 +3,7 @@ import { Link, NavLink, Navigate, Route, Routes, useNavigate, useParams } from "
 import { useAuth } from "./AuthContext";
 import { API_BASE, ApiError, apiRequest } from "./api";
 import { errorMessage } from "./errors";
+import { AboutPage, PublicUnitsPage, PublicUnitReportPage, VerifyPage } from "../public/PublicPages";
 import type { Assignment, Election, Invite, Organisation, UnitRow, UploadDetail, UploadSummary, UserMe } from "./types";
 
 function ErrorBanner({ error }: { error: string | null }) {
@@ -470,6 +471,10 @@ function ConsoleHome() {
 export function App() {
   return (
     <Routes>
+      <Route path="/" element={<PublicUnitsPage />} />
+      <Route path="/units/:puId" element={<PublicUnitReportPage />} />
+      <Route path="/verify" element={<VerifyPage />} />
+      <Route path="/about" element={<AboutPage />} />
       <Route path="/console/login" element={<LoginPage />} />
       <Route path="/console" element={<Guard roles={["PLATFORM_ADMIN", "ORG_ADMIN"]}><ConsoleHome /></Guard>} />
       <Route path="/console/platform/organisations" element={<Guard roles={["PLATFORM_ADMIN"]}><PlatformOrganisations /></Guard>} />
@@ -480,7 +485,7 @@ export function App() {
       <Route path="/console/uploaders" element={<Guard roles={["ORG_ADMIN"]}><UploadersPage /></Guard>} />
       <Route path="/console/uploads" element={<Guard roles={["ORG_ADMIN"]}><UploadsPage /></Guard>} />
       <Route path="/console/uploads/:id" element={<Guard roles={["ORG_ADMIN"]}><UploadDetailPage /></Guard>} />
-      <Route path="*" element={<Navigate to="/console" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

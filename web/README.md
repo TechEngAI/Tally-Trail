@@ -10,6 +10,7 @@ npm run dev
 ```
 
 The console expects the API at `http://localhost:8090/api/v1` by default. Set `VITE_API_BASE_URL` to use another API.
+The public site uses `VITE_PUBLIC_API_BASE_URL`, defaulting to `http://localhost:8090/api/v1`.
 
 ## Demo logins
 

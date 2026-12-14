@@ -14,6 +14,7 @@ from app.api.v1 import (
     org_uploads,
     orgs,
     platform_elections,
+    platform_invites,
     platform_orgs,
     units,
     uploads,
@@ -28,6 +29,7 @@ api_router.include_router(platform_orgs.router)
 api_router.include_router(elections.router)
 api_router.include_router(platform_elections.router)
 api_router.include_router(invites.router)
+api_router.include_router(platform_invites.router)
 api_router.include_router(invite_accept.router)
 api_router.include_router(devices.router)
 api_router.include_router(assignments.router)

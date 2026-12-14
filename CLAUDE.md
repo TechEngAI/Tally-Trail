@@ -41,13 +41,12 @@ If two sources disagree, **stop and report the conflict**. Do not pick one silen
 | Area | Choice |
 | --- | --- |
 | Language | Python 3.12 |
-| API | FastAPI, Uvicorn, python-multipart (multipart uploads) |
+| API | FastAPI, Uvicorn |
 | Database | PostgreSQL 16, SQLAlchemy 2.0 **async** + asyncpg, Alembic |
 | Validation | Pydantic v2, pydantic-settings |
 | Auth | argon2-cffi (Argon2id), PyJWT (HS256 access tokens) |
 | Crypto | `cryptography` (Ed25519 server keys, ECDSA P-256 verification) |
 | Images | Pillow, imagehash |
-| HTTP client | httpx (OCR providers; also used by tests) |
 | Tests | pytest, pytest-asyncio, httpx `AsyncClient`, real Postgres (no DB mocks) |
 | Tooling | uv, ruff (lint + format), mypy (strict on `app/`) |
 | Infra | Docker Compose |

@@ -14,7 +14,7 @@ export default [
       parserOptions: { ecmaVersion: "latest", sourceType: "module", ecmaFeatures: { jsx: true } },
       globals: {
         window: "readonly", document: "readonly", navigator: "readonly", console: "readonly",
-        fetch: "readonly", URL: "readonly", URLSearchParams: "readonly", Headers: "readonly",
+        fetch: "readonly", URL: "readonly", URLSearchParams: "readonly", Headers: "readonly", Response: "readonly",
         FormData: "readonly", RequestInit: "readonly", sessionStorage: "readonly", setTimeout: "readonly"
       },
     },
