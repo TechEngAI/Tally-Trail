@@ -436,13 +436,12 @@ async def test_late_upload_after_reveal_enqueues_compare(
     assert pending.payload == {"pu_id": PU}
 
 
-@pytest.mark.xfail(strict=False, reason="COMPARE_UNIT has no handler until BE-15")
 async def test_late_upload_is_compared(
     client: AsyncClient, inec: Officer, agent: Officer, election: Election
 ) -> None:
     await late_upload(client, inec, agent)
     assert await Runner(get_sessionmaker(), concurrency=1, poll_seconds=0.05).run_once()
-    [compare] = await jobs(JobKind.COMPARE_UNIT)
+    *_, compare = await jobs(JobKind.COMPARE_UNIT)  # the earlier one was settled by late_upload
     assert compare.status == JobStatus.DONE
     async with get_sessionmaker()() as session:
         summary = await session.get(UnitSummary, (election.id, PU))

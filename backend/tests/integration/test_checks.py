@@ -77,6 +77,8 @@ async def seed_copy(
     sha: str | None = None,
     is_post_freeze: bool = False,
     status: UploadStatus = UploadStatus.EXTRACTED,
+    source: SourceRole | None = None,
+    is_late: bool = False,
 ) -> Copy:
     """An extracted upload with every field verified (final = the given value)."""
     officer = await make_user(org, UserRole.OFFICER)
@@ -97,7 +99,8 @@ async def seed_copy(
                 assignment_id=assignment.id,
                 pu_id=pu_id,
                 org_id=org.id,
-                source=SourceRole.INEC,
+                source=source or SourceRole(org.type.value),  # INEC, PARTY or OBSERVER
+                is_late=is_late,
                 uploader_id=officer.id,
                 device_id=device.id,
                 client_capture_id=uuid.uuid4(),

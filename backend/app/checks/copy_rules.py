@@ -33,7 +33,8 @@ FIELD_ORDER: tuple[str, ...] = (
     "total_cast",
 )
 
-Detail = int | str | None
+# Flag details are JSON: scalars, or lists and objects of them (unit flags list differences).
+Detail = int | str | None | list["Detail"] | dict[str, "Detail"]
 Details = dict[str, Detail]
 Votes = tuple[int, int, int, int, int]
 

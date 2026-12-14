@@ -54,13 +54,47 @@ SAMPLES: dict[str, list[dict[str, Any]]] = {
     "POST_FREEZE_ASSIGNMENT": [{}],
     "CLOSURE_DISPUTED": [{"before_closure": True}, {"before_closure": False}],
     "NOT_CLOSED_BY_OFFICER": [{}],
+    "COPY_MISMATCH": [
+        {
+            "differences": [
+                {
+                    "field": "votes_A",
+                    "values": [{"label": "INEC", "value": 163}, {"label": "Party 1", "value": 63}],
+                }
+            ]
+        },
+        {
+            "differences": [
+                {
+                    "field": "accredited",
+                    "values": [{"label": "INEC", "value": 300}, {"label": "Party 1", "value": 301}],
+                },
+                {
+                    "field": "votes_E",
+                    "values": [
+                        {"label": "INEC", "value": 59},
+                        {"label": "Observer 1", "value": 95},
+                    ],
+                },
+            ]
+        },
+    ],
+    "IREV_MISMATCH": [{"fields": [{"field": "votes_D", "inec": 30, "irev": 80}]}],
+    "SINGLE_SOURCE": [{"role": "INEC"}, {"role": "PARTY"}, {"role": "OBSERVER"}],
 }
 
 RENDERED = [(code, details) for code, detail_sets in SAMPLES.items() for details in detail_sets]
 
 
 def test_every_rule_has_a_template_and_samples() -> None:
-    codes = {r.CODE for r in RULES} | {"CLOSURE_DISPUTED", "NOT_CLOSED_BY_OFFICER"}
+    unit_codes = {
+        "CLOSURE_DISPUTED",
+        "NOT_CLOSED_BY_OFFICER",
+        "COPY_MISMATCH",
+        "IREV_MISMATCH",
+        "SINGLE_SOURCE",
+    }
+    codes = {r.CODE for r in RULES} | unit_codes
     assert set(TEMPLATES) == codes
     assert set(SAMPLES) == codes
 

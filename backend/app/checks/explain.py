@@ -8,7 +8,7 @@ causes come first in the UI, so every flag lists two to four of them.
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from app.checks.copy_rules import Details, Finding
+from app.checks.copy_rules import Detail, Details, Finding
 
 DIGIT_SWAP_HINT = (
     "Two digits may have been swapped when the figures were written (the gap is divisible by 9)."
@@ -53,9 +53,21 @@ def _overvote(d: Details) -> Explanation:
     )
 
 
+def _int(d: Details, key: str) -> int:
+    value = d.get(key)
+    return value if isinstance(value, int) else 0
+
+
+def _records(value: Detail | None) -> list[dict[str, Detail]]:
+    """A details list of objects (written by compare()); anything else reads as empty."""
+    if not isinstance(value, list):
+        return []
+    return [item for item in value if isinstance(item, dict)]
+
+
 def _sum_identity(d: Details) -> Explanation:
-    votes_sum, rejected = int(d["votes_sum"] or 0), int(d["rejected"] or 0)
-    difference = int(d["difference"] or 0)
+    votes_sum, rejected = _int(d, "votes_sum"), _int(d, "rejected")
+    difference = _int(d, "difference")
     causes = [ARITHMETIC_SLIP, OCR_DIGIT]
     if difference % 9 == 0:
         causes.append(DIGIT_SWAP_HINT)
@@ -163,6 +175,67 @@ def _not_closed_by_officer(d: Details) -> Explanation:
     )
 
 
+# How a compared field reads in a unit explanation (never a party letter).
+COMPARED_LABELS: dict[str, str] = {
+    "accredited": "accredited voters",
+    "votes_A": "votes for one party",
+    "votes_B": "votes for one party",
+    "votes_C": "votes for one party",
+    "votes_D": "votes for one party",
+    "votes_E": "votes for one party",
+    "rejected": "rejected votes",
+    "total_valid": "total valid votes",
+    "total_cast": "total votes cast",
+}
+WHO_BY_ROLE: dict[str, str] = {
+    "INEC": "the INEC presiding officer",
+    "PARTY": "party agents",
+    "OBSERVER": "observers",
+}
+
+
+def _field_values(difference: dict[str, Detail]) -> str:
+    """'votes for one party: INEC 163; Party 1 63' from a details difference."""
+    values = "; ".join(f"{v.get('label')} {v.get('value')}" for v in _records(difference["values"]))
+    return f"{COMPARED_LABELS.get(str(difference.get('field')), 'a figure')}: {values}"
+
+
+def _copy_mismatch(d: Details) -> Explanation:
+    found = _records(d.get("differences"))
+    if len(found) == 1:
+        text = f"The copies of this unit's result do not match on {_field_values(found[0])}."
+    else:
+        parts = " | ".join(_field_values(item) for item in found)
+        text = f"The copies of this unit's result do not match on {len(found)} figures: {parts}."
+    return Explanation(
+        text,
+        ["A copy was filled in or read incorrectly", "A late correction was made to one copy only"],
+    )
+
+
+def _irev_mismatch(d: Details) -> Explanation:
+    parts = "; ".join(
+        f"{COMPARED_LABELS.get(str(item.get('field')), 'a figure')} (INEC {item.get('inec')}, "
+        f"IReV {item.get('irev')})"
+        for item in _records(d.get("fields"))
+    )
+    return Explanation(
+        f"The IReV (mock) copy differs from the INEC copy on {parts}.",
+        ["The portal image was read incorrectly", "A correction was made to one copy only"],
+    )
+
+
+def _single_source(d: Details) -> Explanation:
+    who = WHO_BY_ROLE.get(str(d.get("role")), "one side")
+    return Explanation(
+        f"Only {who} sent a copy of this unit's result, so there was no other copy to compare.",
+        [
+            "Other agents or observers were not present at this unit",
+            "Other copies had not been uploaded when the unit was revealed",
+        ],
+    )
+
+
 TEMPLATES: dict[str, Template] = {
     "OVERVOTE": _overvote,
     "SUM_IDENTITY": _sum_identity,
@@ -177,6 +250,10 @@ TEMPLATES: dict[str, Template] = {
     # Unit-level flags (BE-14)
     "CLOSURE_DISPUTED": _closure_disputed,
     "NOT_CLOSED_BY_OFFICER": _not_closed_by_officer,
+    # Cross-copy flags (BE-15)
+    "COPY_MISMATCH": _copy_mismatch,
+    "IREV_MISMATCH": _irev_mismatch,
+    "SINGLE_SOURCE": _single_source,
 }
 
 
