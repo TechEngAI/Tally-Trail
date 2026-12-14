@@ -5,6 +5,7 @@ Tests run with APP_ENV=test against TEST_DATABASE_URL (which must be set in the 
 """
 
 import os
+import tempfile
 
 # Settings overrides for tests; set before any app module reads settings.
 os.environ["APP_ENV"] = "test"
@@ -12,6 +13,8 @@ os.environ["JWT_SECRET"] = "test-jwt-secret-not-for-production-0123456789"  # no
 # Fixed Ed25519 seed for tests only: base64url(sha256(b"tallytrail-test-signing-key")).
 os.environ["SERVER_SIGNING_KEY"] = "TsBY3O-xYjfg7kzobADmN7wUGUDnNwEyNi-JtxRRL7Y"
 os.environ["SERVER_KEY_ID"] = "srv-test"
+# Uploaded images go to a throwaway folder, never the real STORAGE_DIR.
+os.environ["STORAGE_DIR"] = tempfile.mkdtemp(prefix="tallytrail-test-storage-")
 
 from collections.abc import AsyncIterator  # noqa: E402
 

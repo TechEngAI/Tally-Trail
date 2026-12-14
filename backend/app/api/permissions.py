@@ -49,6 +49,9 @@ PERMISSIONS: Final[dict[tuple[str, str], Access]] = {
     ("GET", f"{P}/org/invites"): ORG_ADMIN,
     ("POST", f"{P}/org/invites/{{invite_id}}/approve"): ORG_ADMIN,
     ("POST", f"{P}/org/invites/{{invite_id}}/revoke"): ORG_ADMIN,
+    # GET /platform/invites, POST /platform/invites/{id}/approve (contract v1.6)
+    ("GET", f"{P}/platform/invites"): PLATFORM_ADMIN,
+    ("POST", f"{P}/platform/invites/{{invite_id}}/approve"): PLATFORM_ADMIN,
     # POST /invites/accept
     ("POST", f"{P}/invites/accept"): PUBLIC,
     # /org/assignments (all)

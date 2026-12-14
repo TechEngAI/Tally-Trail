@@ -292,22 +292,92 @@ async def approve(
                     if not has_freeze_reason(invite.reason):
                         raise AppError(ErrorCode.ROSTER_FROZEN, ROSTER_FROZEN_MESSAGE)
                     invite.is_post_freeze = True
-            code, digest = await _new_code(session)
-            invite.code_hash = digest
-            invite.status = InviteStatus.APPROVED
-            invite.approved_by = principal.user_id
-            invite.approved_at = now
-            await session.flush()
-            await ledger_append(
-                session,
-                EventType.INVITE_APPROVED,
-                principal.pseudonym,
-                {"invite_id": str(invite.id), "is_post_freeze": invite.is_post_freeze},
-            )
-            view = await _view(session, invite, now)
+            view, code = await _record_approval(session, principal, invite, now, {})
     if expired:
         raise AppError(ErrorCode.INVITE_NOT_APPROVABLE, "The invite has expired.")
     return view, code
+
+
+async def _record_approval(
+    session: AsyncSession,
+    principal: Principal,
+    invite: Invite,
+    now: datetime,
+    extra_payload: dict[str, object],
+) -> tuple[InviteView, str]:
+    """Shared approval step on a locked, approvable invite: code, status, ledger, view."""
+    code, digest = await _new_code(session)
+    invite.code_hash = digest
+    invite.status = InviteStatus.APPROVED
+    invite.approved_by = principal.user_id
+    invite.approved_at = now
+    await session.flush()
+    await ledger_append(
+        session,
+        EventType.INVITE_APPROVED,
+        principal.pseudonym,
+        {"invite_id": str(invite.id), "is_post_freeze": invite.is_post_freeze, **extra_payload},
+    )
+    return await _view(session, invite, now), code
+
+
+# ---- platform bootstrap: a second admin while the org has only one (contract v1.6 §7) -------
+
+PLATFORM_FORBIDDEN_MESSAGE = (
+    "A platform admin approves only an admin invite of an organisation with one admin."
+)
+
+
+async def platform_approve(
+    session: AsyncSession, principal: Principal, invite_id: uuid.UUID
+) -> tuple[InviteView, str]:
+    """PLATFORM_ADMIN approves an org's second-admin invite; returns the invite and the code.
+
+    Raises NOT_FOUND, FORBIDDEN (officer invite, or the org has two or more active admins) or
+    INVITE_NOT_APPROVABLE (not PROPOSED, or expired).
+    """
+    now = utcnow()
+    expired = False
+    async with session.begin():
+        invite = await invites_repo.get_any_for_update(session, invite_id)
+        if invite is None:
+            raise AppError(ErrorCode.NOT_FOUND, NOT_FOUND_MESSAGE)
+        if invite.role != UserRole.ORG_ADMIN:
+            raise AppError(ErrorCode.FORBIDDEN, PLATFORM_FORBIDDEN_MESSAGE)
+        if _expire_if_due(invite, now):
+            expired = True
+        else:
+            if invite.status != InviteStatus.PROPOSED:
+                raise AppError(
+                    ErrorCode.INVITE_NOT_APPROVABLE, "Only a proposed invite can be approved."
+                )
+            # Count under a lock on the org row, so concurrent platform approvals serialise.
+            await invites_repo.lock_org(session, invite.org_id)
+            if await invites_repo.count_active_admins(session, invite.org_id) != 1:
+                raise AppError(ErrorCode.FORBIDDEN, PLATFORM_FORBIDDEN_MESSAGE)
+            if invite.proposed_by == principal.user_id:  # never true: platform admins don't propose
+                raise AppError(
+                    ErrorCode.SAME_APPROVER, "The admin who proposed an invite cannot approve it."
+                )
+            view, code = await _record_approval(
+                session, principal, invite, now, {"via": "platform"}
+            )
+    if expired:
+        raise AppError(ErrorCode.INVITE_NOT_APPROVABLE, "The invite has expired.")
+    return view, code
+
+
+async def list_platform_admin_invites(
+    session: AsyncSession, status: InviteStatus, params: PageParams
+) -> tuple[list[InviteView], str | None]:
+    """Admin invites awaiting platform approval: orgs with exactly one active admin."""
+    now = utcnow()
+    async with session.begin():
+        rows = await invites_repo.list_platform_admin_invites(
+            session, status=status, now=now, cursor=params.cursor, limit=params.limit
+        )
+        items, next_cursor = page(rows, params.limit, key=lambda i: (i.created_at, i.id))
+        return await _views(session, items, now), next_cursor
 
 
 # ---- revoke --------------------------------------------------------------------------------

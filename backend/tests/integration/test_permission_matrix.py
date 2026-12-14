@@ -6,6 +6,7 @@ route are reported as "not built yet" skips.
 
 import re
 import uuid
+from datetime import timedelta
 from typing import Any
 
 import pytest
@@ -18,7 +19,15 @@ from app.api.access import OfficerDep, OrgAdminDep, PublicAccess, RoleAccess, pu
 from app.api.permissions import PERMISSIONS, PUBLIC, Access
 from app.db.enums import OrgStatus, OrgType, UserRole
 from tests.db import create_app
-from tests.factories import DEFAULT_PASSWORD, DEFAULT_PIN, auth_header, login, make_org, make_user
+from tests.factories import (
+    DEFAULT_PASSWORD,
+    DEFAULT_PIN,
+    auth_header,
+    future_polls_open,
+    login,
+    make_org,
+    make_user,
+)
 
 ACCESS_ERROR_CODES = {"AUTH_REQUIRED", "FORBIDDEN", "ORG_PENDING"}
 CALLERS = ("none", "OFFICER", "ORG_ADMIN", "PLATFORM_ADMIN")
@@ -42,8 +51,8 @@ BODIES: dict[tuple[str, str], dict[str, Any]] = {
     ("POST", "/api/v1/platform/orgs/{org_id}/suspend"): {"reason": "Suspended for matrix test"},
     ("POST", "/api/v1/platform/elections"): {
         "name": "Matrix Election",
-        "polls_open_at": "2026-12-14T07:30:00Z",
-        "polls_close_at": "2026-12-14T13:30:00Z",
+        "polls_open_at": future_polls_open().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "polls_close_at": (future_polls_open() + timedelta(hours=6)).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "roster_freeze_at": None,
         "auto_reveal_after_hours": 24,
     },
@@ -64,7 +73,11 @@ BODIES: dict[tuple[str, str], dict[str, Any]] = {
         }
     },
     ("POST", "/api/v1/org/assignments/{assignment_id}/revoke"): {"reason": "Matrix revoke reason"},
+    ("POST", "/api/v1/units/{pu_id}/closure-confirmations"): {"verdict": "CONFIRM"},
 }
+# Officers act for an organisation type; a route's allowed officers are called from that type,
+# so the role check is what the matrix sees (a wrong source type is FORBIDDEN by design).
+OFFICER_ORG_TYPE = {("POST", "/api/v1/units/{pu_id}/close"): OrgType.INEC}
 
 
 def access_dependencies(route: RouteContext) -> list[PublicAccess | RoleAccess]:
@@ -132,7 +145,12 @@ def error_code(response: Any) -> str | None:
         return None
 
 
-async def caller_headers(client: AsyncClient, caller: str, status: OrgStatus) -> dict[str, str]:
+async def caller_headers(
+    client: AsyncClient,
+    caller: str,
+    status: OrgStatus,
+    officer_org_type: OrgType = OrgType.OBSERVER,
+) -> dict[str, str]:
     if caller == "none":
         return {}
     if caller == "PLATFORM_ADMIN":
@@ -144,7 +162,7 @@ async def caller_headers(client: AsyncClient, caller: str, status: OrgStatus) ->
         user = await make_user(org, UserRole.ORG_ADMIN)
         tokens = await login(client, user.email or "", DEFAULT_PASSWORD)
     else:
-        org = await make_org(OrgType.OBSERVER, status=status)
+        org = await make_org(officer_org_type, status=status)
         user = await make_user(org, UserRole.OFFICER)
         tokens = await login(client, user.phone or "", DEFAULT_PIN)
     return auth_header(tokens)
@@ -246,7 +264,8 @@ def test_contract_endpoint_is_built(method: str, path: str) -> None:
 async def test_route_access_behaviour(
     client: AsyncClient, method: str, path: str, caller: str
 ) -> None:
-    headers = await caller_headers(client, caller, OrgStatus.APPROVED)
+    org_type = OFFICER_ORG_TYPE.get((method, path), OrgType.OBSERVER)
+    headers = await caller_headers(client, caller, OrgStatus.APPROVED, org_type)
     response = await call(client, method, path, headers)
     expected = PERMISSIONS[(method, path)]
     code = error_code(response)

@@ -1,0 +1,31 @@
+{
+  "capture": {
+    "client_capture_id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c22",
+    "device_time": "2026-12-14T13:40:01.000000Z",
+    "election_id": "e3d2c1b0-a9f8-4e7d-8c6b-5a4f3e2d1c77",
+    "image_sha256": "545656f51d83187cb331615cdfe7b2a3a894d54f7aaa0cab17ce18778b43ddeb",
+    "key_fingerprint": "x-AL-WFyrOoubK2H4jBRQZqomYhVK6M5Iawi6vrhLq8",
+    "pu_id": "SIM-00012",
+    "typed": {
+      "accredited": 300,
+      "pu_code": "SIM-00012",
+      "rejected": 8,
+      "total_cast": 300,
+      "total_valid": 292
+    },
+    "version": 1
+  },
+  "description": "TallyTrail device signature vector: ECDSA P-256 with SHA-256 over the canonical capture record bytes, signature as 64-byte r||s (low-S) base64url without padding. signature_high_s is the same signature with s replaced by n - s; it must also verify.",
+  "jwk": {
+    "crv": "P-256",
+    "kty": "EC",
+    "x": "XBIcsxv61znno5YOtwaG3McKGpVRBO-GExcby54uMa0",
+    "y": "rtOMVkm1yrKGsp2W49-S-6PthiIo8d11Uj-5FwHVIfc"
+  },
+  "message": "{\"client_capture_id\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c22\",\"device_time\":\"2026-12-14T13:40:01.000000Z\",\"election_id\":\"e3d2c1b0-a9f8-4e7d-8c6b-5a4f3e2d1c77\",\"image_sha256\":\"545656f51d83187cb331615cdfe7b2a3a894d54f7aaa0cab17ce18778b43ddeb\",\"key_fingerprint\":\"x-AL-WFyrOoubK2H4jBRQZqomYhVK6M5Iawi6vrhLq8\",\"pu_id\":\"SIM-00012\",\"typed\":{\"accredited\":300,\"pu_code\":\"SIM-00012\",\"rejected\":8,\"total_cast\":300,\"total_valid\":292},\"version\":1}",
+  "message_sha256": "485ac348c4c1a311cbe0633c5c2ecc6b72b3340ff2737ba693672f6132cdd381",
+  "signature": "fO1-HEBIBl8XvE-RwA646U22lr7hAdsGYj1P0hnXKORQejaHcqzFFr7u0enzQa68CnfoX7Gu3gOl1R9fEeaSUA",
+  "signature_high_s": "fO1-HEBIBl8XvE-RwA646U22lr7hAdsGYj1P0hnXKOSvhcl3jVM66kERLhYMvlFDsm8STfVowIFN5Ktj6nyTAQ",
+  "thumbprint": "x-AL-WFyrOoubK2H4jBRQZqomYhVK6M5Iawi6vrhLq8",
+  "version": 1
+}

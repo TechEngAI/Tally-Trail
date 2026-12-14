@@ -1,5 +1,5 @@
 # TallyTrail developer commands. Requires Docker Compose and uv.
-.PHONY: up down logs test test-image test-fast lint fmt migrate load-units db-clean-scratch
+.PHONY: up down logs test test-image test-fast lint fmt migrate load-units db-clean-scratch generate generator-test
 
 # Stop Git Bash on Windows from rewriting container paths such as /data into Windows paths.
 export MSYS_NO_PATHCONV := 1
@@ -49,3 +49,11 @@ load-units:
 # checkpoint, which can take a while on Docker Desktop.
 db-clean-scratch:
 	docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$$POSTGRES_USER" -d postgres' < docker/postgres/clean-scratch.sql
+
+# Synthetic result sheets (AI-01) into generated/ (git-ignored).
+GEN_ARGS ?= --units SIM-00001..SIM-00050 --copies INEC,PARTY_A,PARTY_B,OBSERVER,IREV --scenario scenarios/demo.json --seed 42 --out generated/
+generate:
+	uv run --project generator python -m generator $(GEN_ARGS)
+
+generator-test:
+	cd generator && uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest

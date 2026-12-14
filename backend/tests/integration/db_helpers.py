@@ -2,12 +2,14 @@
 
 import secrets
 import uuid
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-OPEN = datetime(2026, 12, 14, 7, 30, tzinfo=UTC)
+from tests.factories import future_polls_open
+
+OPEN = future_polls_open()  # relative to now: never in the past
 
 
 async def insert_org(

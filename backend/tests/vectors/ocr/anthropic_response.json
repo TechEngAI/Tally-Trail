@@ -1,0 +1,17 @@
+{
+  "id": "msg_00000000000000000000000000",
+  "type": "message",
+  "role": "assistant",
+  "model": "configured-claude-model",
+  "content": [
+    {"type": "thinking", "thinking": "", "signature": "c2lnbmF0dXJl"},
+    {
+      "type": "text",
+      "text": "```json\n{\"legible\": true, \"pu_code\": \"SIM-00012\", \"figures\": {\"registered\": 718, \"accredited\": 300, \"votes_A\": 63, \"votes_B\": 71, \"votes_C\": 69, \"votes_D\": 30, \"votes_E\": 59, \"rejected\": 8, \"total_valid\": 292, \"total_cast\": 300}, \"words\": {\"registered\": \"SEVEN HUNDRED AND EIGHTEEN\", \"accredited\": \"THREE HUNDRED\", \"votes_A\": \"SIXTY-THREE\", \"votes_B\": \"SEVENTY-ONE\", \"votes_C\": \"SIXTY-NINE\", \"votes_D\": \"THIRTY\", \"votes_E\": \"FIFTY-NINE\", \"rejected\": \"EIGHT\", \"total_valid\": \"TWO HUNDRED AND NINETY-TWO\", \"total_cast\": \"THREE HUNDRED\"}}\n```"
+    }
+  ],
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {"input_tokens": 1720, "output_tokens": 240}
+}

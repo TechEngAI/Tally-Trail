@@ -56,6 +56,11 @@ services:
     ports:
       - "8090:8090"
 
+  web:
+    build: ./web
+    ports:
+      - "8080:80"
+
   # Test runner (backend image with dev dependencies): make test
   api-test:
     build:
@@ -70,6 +75,8 @@ services:
       - ./data:/data:ro
       - ./docs:/docs:ro
       - ./.env.example:/.env.example:ro
+      # The AI-01 generator, read-only: BE-12's ground-truth test renders sheets with it.
+      - ./generator:/generator:ro
       # Live source, so code-only changes need no image rebuild. Only these paths are mounted:
       # mounting all of ./backend at /app would hide the image's /app/.venv.
       - ./backend/app:/app/app

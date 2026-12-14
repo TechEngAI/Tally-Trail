@@ -121,7 +121,7 @@ inside the same transaction. If the ledger write fails, the whole action rolls b
 **Exemptions (no ledger entry):** session-token housekeeping (`/auth/refresh`, `/auth/logout`),
 failed logins (they are rate-limit counters, not decisions), rate-limit counter writes, lazy invite
 expiry (derived from `expires_at`), job-queue bookkeeping (claim, retry, done — the handlers record
-their own decisions), and operator seed commands (`load-units`, `create-platform-admin`). `LOGIN` on success **is** recorded.
+their own decisions), rebuilding the `unit_summaries` cache (derived from flags that are recorded), and operator seed commands (`load-units`, `create-platform-admin`). `LOGIN` on success **is** recorded.
 
 ## 9. Testing rules
 

@@ -86,6 +86,8 @@ class Runner:
                 outcome = await finish_failure(
                     self.session_factory, job, exc, permanent=isinstance(exc, PermanentJobError)
                 )
+                if outcome == "failed":
+                    await self._on_final_failure(job, exc)
             else:
                 await finish_success(self.session_factory, job.id)
                 outcome = "done"
@@ -99,6 +101,17 @@ class Runner:
                 "duration_ms": round((time.perf_counter() - started) * 1000, 2),
             },
         )
+
+    async def _on_final_failure(self, job: ClaimedJob, error: BaseException) -> None:
+        """Run the kind's failure hook in its own transaction; a hook error is logged only."""
+        hook = registry.get_failure_hook(job.kind)
+        if hook is None:
+            return
+        try:
+            async with self.session_factory() as session, session.begin():
+                await hook(session, dict(job.payload), type(error).__name__)
+        except Exception:
+            logger.exception("final-failure hook error", extra={"job_id": job.id})
 
     async def _worker_loop(self) -> None:
         while not self._stop.is_set():

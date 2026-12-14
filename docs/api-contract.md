@@ -1,6 +1,14 @@
-# TallyTrail API contract v1.4
+# TallyTrail API contract v1.8
 
-Status: approved for build, 13 Dec 2026.
+Status: approved for build, 14 Dec 2026.
+
+Changes in v1.8: an upload is late if its unit is already closed **or revealed** (§8).
+
+Changes in v1.7: automatic reveal covers only units with at least one upload (§9).
+
+Changes in v1.6: a platform admin approves an organisation's second-admin invite while the org has only one admin (§7).
+
+Changes in v1.5: `UPLOAD_REJECTED` payload names `error_code`; oversized images are refused while streaming (§8).
 
 Changes in v1.4: invite accept lists `ACCOUNT_DISABLED` and `CONFLICT`; code matching maps I/L → 1 and O → 0 (§7).
 
@@ -469,6 +477,18 @@ persisted as `EXPIRED` when an approve, revoke or accept touches it. No ledger e
 Errors: `SAME_APPROVER`, `INVITE_NOT_APPROVABLE`, `NOT_FOUND`, `ROSTER_FROZEN` (post-freeze invite with no reason).
 Ledger: `INVITE_APPROVED` (payload never contains the code).
 
+### POST `/platform/invites/{invite_id}/approve` — PLATFORM_ADMIN
+
+Bootstrap for the two-person rule: a new organisation starts with one admin, who cannot approve their own invite.
+Allowed only when the invite's `role` is `ORG_ADMIN` **and** the organisation has exactly one active ORG_ADMIN.
+Same response, rules and ledger entry (`INVITE_APPROVED`, payload adds `"via": "platform"`) as the org approve route.
+Errors: `NOT_FOUND`, `INVITE_NOT_APPROVABLE`, `FORBIDDEN` (officer invite, or the org already has two or more admins —
+then a second org admin must approve), `ROSTER_FROZEN` does not apply to admin invites.
+
+### GET `/platform/invites?status=PROPOSED&role=ORG_ADMIN` — PLATFORM_ADMIN
+
+Lists admin invites awaiting platform approval (only those that qualify under the rule above). Same `Invite` items and pagination.
+
 ### POST `/org/invites/{invite_id}/revoke` — ORG_ADMIN
 
 Request `{ "reason": "optional text" }` → 200 `Invite` with `status: "REVOKED"`. Only PROPOSED or APPROVED
@@ -574,7 +594,8 @@ Server checks, in this order (first failure wins):
 9. Same `client_capture_id` from this user already accepted → return **200** with the original
    response (idempotent retry). Same image hash already uploaded **for this unit** → `DUPLICATE_IMAGE`.
 
-Then: store image, compute perceptual hash, set `is_late` if the unit is already closed, create the
+Then: store image, compute perceptual hash, set `is_late` if the unit is already closed or revealed (including an
+automatic reveal), create the
 upload with status `QUEUED`, append ledger `UPLOAD`, sign the receipt, enqueue job `EXTRACT`.
 
 201
@@ -591,7 +612,9 @@ upload with status `QUEUED`, append ledger `UPLOAD`, sign the receipt, enqueue j
   "receipt": { "…Receipt…": "see 2.7" }
 }
 ```
-Rejections after step 2 also append ledger `UPLOAD_REJECTED` with the error code (no image stored).
+Rejections after step 2 also append ledger `UPLOAD_REJECTED` with payload
+`{"error_code", "pu_id", "key_fingerprint", "client_capture_id"}` (no image stored). An image larger than 8 MB is
+refused while it streams, so `IMAGE_INVALID` for size can arrive right after step 4, before steps 5–6.
 
 ### GET `/uploads/{upload_id}` — the uploader, or ORG_ADMIN of the same org
 
@@ -681,8 +704,8 @@ Ledger: `CLOSURE_CONFIRMED` or `CLOSURE_DISPUTED`.
 
 ### Automatic reveal (worker, no endpoint)
 
-At `polls_close_at + auto_reveal_after_hours`, every unrevealed unit is revealed with flag
-`NOT_CLOSED_BY_OFFICER`. Ledger: `UNIT_REVEALED` with `{ "auto": true }`.
+At `polls_close_at + auto_reveal_after_hours`, every unrevealed unit **that has at least one upload** is revealed with
+flag `NOT_CLOSED_BY_OFFICER`. Units with no uploads stay unrevealed and appear in `/public/units` as `OPEN` with zero copies. Ledger: `UNIT_REVEALED` with `{ "auto": true }`.
 
 ### Check codes (for reference)
 
@@ -786,9 +809,9 @@ Request `{ "pu_ids": ["SIM-00012"] }` (`null` or omitted = all units the org upl
 
 Not part of `/api/v1`. Serves synthetic INEC copies only.
 
-- `GET /irev/units/{pu_id}` → `{ "pu_id": "SIM-00012", "status": "UPLOADED", "image_url": "/irev/images/SIM-00012.png", "uploaded_at": "…" }`
+- `GET /irev/units/{pu_id}` → `{ "pu_id": "SIM-00012", "status": "UPLOADED", "image_url": "/irev/images/SIM-00012.jpg", "uploaded_at": "…" }`
   `status`: `UPLOADED | PENDING | CANCELLED | NOT_CONDUCTED`; `image_url` `null` unless UPLOADED.
-- `GET /irev/images/{file}` → PNG bytes.
+- `GET /irev/images/{file}` → JPEG bytes (as written by the generator). Deferred: see `tasks/DEFERRED.md`.
 
 TallyTrail's worker ingests these as uploads with `source: "IREV_MOCK"`.
 
@@ -806,6 +829,7 @@ TallyTrail's worker ingests these as uploads with `source: "IREV_MOCK"`.
 | GET /elections/current | ✓ | ✓ | ✓ | ✓ |
 | POST/PATCH /platform/elections |  |  |  | ✓ |
 | /org/invites (all) |  |  | ✓ |  |
+| GET /platform/invites, POST /platform/invites/{id}/approve |  |  |  | ✓ |
 | POST /invites/accept | ✓ |  |  |  |
 | /org/assignments (all) |  |  | ✓ |  |
 | POST /devices |  | ✓ |  |  |

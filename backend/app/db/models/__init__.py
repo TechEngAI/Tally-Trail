@@ -9,7 +9,7 @@ from app.db.models.ledger import LedgerEntry, MerkleAnchor, MerkleRoot
 from app.db.models.org import Organization, RefreshToken, User
 from app.db.models.rate_limit import RateLimitCounter
 from app.db.models.roster import Assignment, Invite
-from app.db.models.unit import ClosureConfirmation, UnitClosure
+from app.db.models.unit import ClosureConfirmation, UnitClosure, UnitSummary
 from app.db.models.upload import Extraction, Upload, UploadField
 
 __all__ = [
@@ -31,6 +31,7 @@ __all__ = [
     "RateLimitCounter",
     "RefreshToken",
     "UnitClosure",
+    "UnitSummary",
     "Upload",
     "UploadField",
     "User",
