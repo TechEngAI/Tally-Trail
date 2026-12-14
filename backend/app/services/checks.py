@@ -21,10 +21,11 @@ from app.checks.copy_rules import (
 from app.checks.explain import explain_finding
 from app.db.enums import UploadStatus
 from app.db.models import Flag, PollingUnit, Upload
-from app.ledger.events import EventType
-from app.ledger.service import SYSTEM_ACTOR, append
 from app.repositories import checks as checks_repo
 from app.repositories import extractions as extractions_repo
+from app.repositories import flags as flags_repo
+from app.services import flags as flags_service
+from app.services import reveal
 from app.services.extraction import parse_upload_id
 from app.worker.kinds import JobKind
 from app.worker.queue import PermanentJobError, enqueue
@@ -85,25 +86,13 @@ async def load_context(session: AsyncSession, upload: Upload, unit: PollingUnit)
     )
 
 
-def flag_payload(flag: Flag) -> dict[str, object]:
-    """Ledger FLAG payload (contract §14; no figures, no names)."""
-    return {
-        "flag_id": str(flag.id),
-        "upload_id": str(flag.upload_id),
-        "pu_id": flag.pu_id,
-        "check_code": flag.check_code,
-        "severity": flag.severity.value,
-        "rule_version": flag.rule_version,
-    }
-
-
 async def record_finding(session: AsyncSession, upload: Upload, finding: Finding) -> Flag | None:
     """Add the finding as a flag plus its ledger FLAG entry; None if that flag already exists."""
-    await checks_repo.lock_flag_key(session, finding.upload_id, finding.check_code)
-    if await checks_repo.flag_exists(session, finding.upload_id, finding.check_code):
+    await flags_repo.lock_key(session, f"{finding.upload_id}|{finding.check_code}")
+    if await flags_repo.upload_flag_exists(session, finding.upload_id, finding.check_code):
         return None
     text = explain_finding(finding)
-    flag = await checks_repo.add_flag(
+    flag = await flags_service.record_flag(
         session,
         Flag(
             election_id=upload.election_id,
@@ -117,7 +106,6 @@ async def record_finding(session: AsyncSession, upload: Upload, finding: Finding
             benign_causes=list(text.benign_causes),
         ),
     )
-    await append(session, EventType.FLAG, SYSTEM_ACTOR, flag_payload(flag))
     return flag
 
 
@@ -143,6 +131,6 @@ async def run_checks(session: AsyncSession, payload: dict[str, Any]) -> list[Fla
     # A revealed unit is compared again (late upload, or a new flag on a neighbour's copy).
     units = {upload.pu_id} | {flag.pu_id for flag in new_flags}
     for pu_id in sorted(units):
-        if await checks_repo.is_revealed(session, upload.election_id, pu_id):
+        if await reveal.is_revealed(session, upload.election_id, pu_id):
             await enqueue(session, JobKind.COMPARE_UNIT, {"pu_id": pu_id}, dedupe=True)
     return new_flags

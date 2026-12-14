@@ -357,7 +357,23 @@ async def test_default_scheduler_enqueues_deduplicated_jobs(periodic_handlers: N
     assert sorted(kinds) == ["MERKLE_BATCH", "REVEAL_DUE"]
 
 
-async def test_scheduler_skips_periodic_jobs_without_a_handler() -> None:
+@pytest.fixture
+def no_periodic_handlers() -> Iterator[None]:
+    """Remove the periodic kinds' handlers (BE-14 registers REVEAL_DUE) for one test."""
+    kinds = (JobKind.REVEAL_DUE, JobKind.MERKLE_BATCH)
+    previous = {kind: registry.get(kind) for kind in kinds}
+    for kind in kinds:
+        registry.unregister(kind)
+    yield
+    for kind in kinds:
+        registry.unregister(kind)
+        if previous[kind] is not None:
+            registry.register(kind)(previous[kind])  # type: ignore[arg-type]
+
+
+async def test_scheduler_skips_periodic_jobs_without_a_handler(
+    no_periodic_handlers: None,
+) -> None:
     assert registry.get(JobKind.REVEAL_DUE) is None
     assert registry.get(JobKind.MERKLE_BATCH) is None
     scheduler = default_scheduler()
@@ -366,19 +382,15 @@ async def test_scheduler_skips_periodic_jobs_without_a_handler() -> None:
     assert await count_jobs() == 0
 
 
-async def test_scheduler_enqueues_once_a_handler_is_registered() -> None:
-    previous = registry.get(JobKind.REVEAL_DUE)
+async def test_scheduler_enqueues_once_a_handler_is_registered(
+    no_periodic_handlers: None,
+) -> None:
     registry.register(JobKind.REVEAL_DUE)(noop)
-    try:
-        scheduler = default_scheduler()
-        reveal = next(t for t in scheduler.tasks if t.name == "REVEAL_DUE")
-        merkle = next(t for t in scheduler.tasks if t.name == "MERKLE_BATCH")
-        await scheduler.tick(reveal, get_sessionmaker())
-        await scheduler.tick(merkle, get_sessionmaker())
-    finally:
-        registry.unregister(JobKind.REVEAL_DUE)
-        if previous is not None:
-            registry.register(JobKind.REVEAL_DUE)(previous)
+    scheduler = default_scheduler()
+    reveal = next(t for t in scheduler.tasks if t.name == "REVEAL_DUE")
+    merkle = next(t for t in scheduler.tasks if t.name == "MERKLE_BATCH")
+    await scheduler.tick(reveal, get_sessionmaker())
+    await scheduler.tick(merkle, get_sessionmaker())
     async with get_sessionmaker()() as session:
         kinds = (await session.execute(select(Job.kind))).scalars().all()
     assert kinds == ["REVEAL_DUE"]  # MERKLE_BATCH still has no handler

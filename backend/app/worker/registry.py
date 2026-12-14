@@ -68,5 +68,6 @@ def load_handlers() -> None:
     """Import the modules that register handlers. Feature tasks add their imports here."""
     from app.worker.handlers import (
         extract,  # noqa: F401  (BE-12: EXTRACT)
+        reveal_due,  # noqa: F401  (BE-14: REVEAL_DUE)
         run_checks,  # noqa: F401  (BE-13: RUN_CHECKS)
     )

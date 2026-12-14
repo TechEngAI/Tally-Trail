@@ -13,7 +13,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.enums import UploadStatus
-from app.db.models import Assignment, Flag, PollingUnit, UnitClosure, Upload, UploadField
+from app.db.models import Assignment, PollingUnit, Upload, UploadField
 
 
 @dataclass(frozen=True)
@@ -109,31 +109,3 @@ async def other_unit_images(
         )
     )
     return [ImageRow(row[0], row[1], row[2], row[3]) for row in result.all()]
-
-
-async def lock_flag_key(session: AsyncSession, upload_id: uuid.UUID, check_code: str) -> None:
-    """Transaction-scoped advisory lock so two jobs cannot add the same flag at once."""
-    key = f"flag|{upload_id}|{check_code}"
-    await session.execute(select(func.pg_advisory_xact_lock(func.hashtext(key))))
-
-
-async def flag_exists(session: AsyncSession, upload_id: uuid.UUID, check_code: str) -> bool:
-    found = await session.scalar(
-        select(Flag.id).where(Flag.upload_id == upload_id, Flag.check_code == check_code).limit(1)
-    )
-    return found is not None
-
-
-async def add_flag(session: AsyncSession, flag: Flag) -> Flag:
-    session.add(flag)
-    await session.flush()
-    return flag
-
-
-async def is_revealed(session: AsyncSession, election_id: uuid.UUID, pu_id: str) -> bool:
-    revealed_at = await session.scalar(
-        select(UnitClosure.revealed_at).where(
-            UnitClosure.election_id == election_id, UnitClosure.pu_id == pu_id
-        )
-    )
-    return revealed_at is not None

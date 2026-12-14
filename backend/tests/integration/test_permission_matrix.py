@@ -73,7 +73,11 @@ BODIES: dict[tuple[str, str], dict[str, Any]] = {
         }
     },
     ("POST", "/api/v1/org/assignments/{assignment_id}/revoke"): {"reason": "Matrix revoke reason"},
+    ("POST", "/api/v1/units/{pu_id}/closure-confirmations"): {"verdict": "CONFIRM"},
 }
+# Officers act for an organisation type; a route's allowed officers are called from that type,
+# so the role check is what the matrix sees (a wrong source type is FORBIDDEN by design).
+OFFICER_ORG_TYPE = {("POST", "/api/v1/units/{pu_id}/close"): OrgType.INEC}
 
 
 def access_dependencies(route: RouteContext) -> list[PublicAccess | RoleAccess]:
@@ -141,7 +145,12 @@ def error_code(response: Any) -> str | None:
         return None
 
 
-async def caller_headers(client: AsyncClient, caller: str, status: OrgStatus) -> dict[str, str]:
+async def caller_headers(
+    client: AsyncClient,
+    caller: str,
+    status: OrgStatus,
+    officer_org_type: OrgType = OrgType.OBSERVER,
+) -> dict[str, str]:
     if caller == "none":
         return {}
     if caller == "PLATFORM_ADMIN":
@@ -153,7 +162,7 @@ async def caller_headers(client: AsyncClient, caller: str, status: OrgStatus) ->
         user = await make_user(org, UserRole.ORG_ADMIN)
         tokens = await login(client, user.email or "", DEFAULT_PASSWORD)
     else:
-        org = await make_org(OrgType.OBSERVER, status=status)
+        org = await make_org(officer_org_type, status=status)
         user = await make_user(org, UserRole.OFFICER)
         tokens = await login(client, user.phone or "", DEFAULT_PIN)
     return auth_header(tokens)
@@ -255,7 +264,8 @@ def test_contract_endpoint_is_built(method: str, path: str) -> None:
 async def test_route_access_behaviour(
     client: AsyncClient, method: str, path: str, caller: str
 ) -> None:
-    headers = await caller_headers(client, caller, OrgStatus.APPROVED)
+    org_type = OFFICER_ORG_TYPE.get((method, path), OrgType.OBSERVER)
+    headers = await caller_headers(client, caller, OrgStatus.APPROVED, org_type)
     response = await call(client, method, path, headers)
     expected = PERMISSIONS[(method, path)]
     code = error_code(response)

@@ -146,6 +146,23 @@ def _post_freeze(d: Details) -> Explanation:
     )
 
 
+def _closure_disputed(d: Details) -> Explanation:
+    # Never the dispute note: notes are not shown publicly.
+    return Explanation(
+        "An agent or observer at this unit disputed that counting had finished when the unit "
+        "was closed.",
+        ["The agent's copy was still being signed", "A misunderstanding about the closing time"],
+    )
+
+
+def _not_closed_by_officer(d: Details) -> Explanation:
+    return Explanation(
+        "No presiding officer marked this unit closed, so it was revealed automatically at the "
+        "deadline.",
+        ["The officer's phone had no network", "The officer forgot to press Close"],
+    )
+
+
 TEMPLATES: dict[str, Template] = {
     "OVERVOTE": _overvote,
     "SUM_IDENTITY": _sum_identity,
@@ -157,6 +174,9 @@ TEMPLATES: dict[str, Template] = {
     "IMAGE_REUSED": _image_reused,
     "PARTY_SUM_UNVERIFIED": _party_sum_unverified,
     "POST_FREEZE_ASSIGNMENT": _post_freeze,
+    # Unit-level flags (BE-14)
+    "CLOSURE_DISPUTED": _closure_disputed,
+    "NOT_CLOSED_BY_OFFICER": _not_closed_by_officer,
 }
 
 

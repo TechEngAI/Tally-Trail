@@ -1,6 +1,10 @@
-# TallyTrail API contract v1.5
+# TallyTrail API contract v1.7
 
-Status: approved for build, 13 Dec 2026.
+Status: approved for build, 14 Dec 2026.
+
+Changes in v1.7: automatic reveal covers only units with at least one upload (§9).
+
+Changes in v1.6: a platform admin approves an organisation's second-admin invite while the org has only one admin (§7).
 
 Changes in v1.5: `UPLOAD_REJECTED` payload names `error_code`; oversized images are refused while streaming (§8).
 
@@ -471,6 +475,18 @@ persisted as `EXPIRED` when an approve, revoke or accept touches it. No ledger e
 Errors: `SAME_APPROVER`, `INVITE_NOT_APPROVABLE`, `NOT_FOUND`, `ROSTER_FROZEN` (post-freeze invite with no reason).
 Ledger: `INVITE_APPROVED` (payload never contains the code).
 
+### POST `/platform/invites/{invite_id}/approve` — PLATFORM_ADMIN
+
+Bootstrap for the two-person rule: a new organisation starts with one admin, who cannot approve their own invite.
+Allowed only when the invite's `role` is `ORG_ADMIN` **and** the organisation has exactly one active ORG_ADMIN.
+Same response, rules and ledger entry (`INVITE_APPROVED`, payload adds `"via": "platform"`) as the org approve route.
+Errors: `NOT_FOUND`, `INVITE_NOT_APPROVABLE`, `FORBIDDEN` (officer invite, or the org already has two or more admins —
+then a second org admin must approve), `ROSTER_FROZEN` does not apply to admin invites.
+
+### GET `/platform/invites?status=PROPOSED&role=ORG_ADMIN` — PLATFORM_ADMIN
+
+Lists admin invites awaiting platform approval (only those that qualify under the rule above). Same `Invite` items and pagination.
+
 ### POST `/org/invites/{invite_id}/revoke` — ORG_ADMIN
 
 Request `{ "reason": "optional text" }` → 200 `Invite` with `status: "REVOKED"`. Only PROPOSED or APPROVED
@@ -685,8 +701,8 @@ Ledger: `CLOSURE_CONFIRMED` or `CLOSURE_DISPUTED`.
 
 ### Automatic reveal (worker, no endpoint)
 
-At `polls_close_at + auto_reveal_after_hours`, every unrevealed unit is revealed with flag
-`NOT_CLOSED_BY_OFFICER`. Ledger: `UNIT_REVEALED` with `{ "auto": true }`.
+At `polls_close_at + auto_reveal_after_hours`, every unrevealed unit **that has at least one upload** is revealed with
+flag `NOT_CLOSED_BY_OFFICER`. Units with no uploads stay unrevealed and appear in `/public/units` as `OPEN` with zero copies. Ledger: `UNIT_REVEALED` with `{ "auto": true }`.
 
 ### Check codes (for reference)
 
@@ -810,6 +826,7 @@ TallyTrail's worker ingests these as uploads with `source: "IREV_MOCK"`.
 | GET /elections/current | ✓ | ✓ | ✓ | ✓ |
 | POST/PATCH /platform/elections |  |  |  | ✓ |
 | /org/invites (all) |  |  | ✓ |  |
+| GET /platform/invites, POST /platform/invites/{id}/approve |  |  |  | ✓ |
 | POST /invites/accept | ✓ |  |  |  |
 | /org/assignments (all) |  |  | ✓ |  |
 | POST /devices |  | ✓ |  |  |

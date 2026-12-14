@@ -52,13 +52,15 @@ SAMPLES: dict[str, list[dict[str, Any]]] = {
     ],
     "PARTY_SUM_UNVERIFIED": [{"votes_sum": 292, "total_valid": 290}],
     "POST_FREEZE_ASSIGNMENT": [{}],
+    "CLOSURE_DISPUTED": [{"before_closure": True}, {"before_closure": False}],
+    "NOT_CLOSED_BY_OFFICER": [{}],
 }
 
 RENDERED = [(code, details) for code, detail_sets in SAMPLES.items() for details in detail_sets]
 
 
 def test_every_rule_has_a_template_and_samples() -> None:
-    codes = {r.CODE for r in RULES}
+    codes = {r.CODE for r in RULES} | {"CLOSURE_DISPUTED", "NOT_CLOSED_BY_OFFICER"}
     assert set(TEMPLATES) == codes
     assert set(SAMPLES) == codes
 
