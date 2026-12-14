@@ -6,6 +6,7 @@ route are reported as "not built yet" skips.
 
 import re
 import uuid
+from datetime import timedelta
 from typing import Any
 
 import pytest
@@ -18,7 +19,15 @@ from app.api.access import OfficerDep, OrgAdminDep, PublicAccess, RoleAccess, pu
 from app.api.permissions import PERMISSIONS, PUBLIC, Access
 from app.db.enums import OrgStatus, OrgType, UserRole
 from tests.db import create_app
-from tests.factories import DEFAULT_PASSWORD, DEFAULT_PIN, auth_header, login, make_org, make_user
+from tests.factories import (
+    DEFAULT_PASSWORD,
+    DEFAULT_PIN,
+    auth_header,
+    future_polls_open,
+    login,
+    make_org,
+    make_user,
+)
 
 ACCESS_ERROR_CODES = {"AUTH_REQUIRED", "FORBIDDEN", "ORG_PENDING"}
 CALLERS = ("none", "OFFICER", "ORG_ADMIN", "PLATFORM_ADMIN")
@@ -42,8 +51,8 @@ BODIES: dict[tuple[str, str], dict[str, Any]] = {
     ("POST", "/api/v1/platform/orgs/{org_id}/suspend"): {"reason": "Suspended for matrix test"},
     ("POST", "/api/v1/platform/elections"): {
         "name": "Matrix Election",
-        "polls_open_at": "2026-12-14T07:30:00Z",
-        "polls_close_at": "2026-12-14T13:30:00Z",
+        "polls_open_at": future_polls_open().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "polls_close_at": (future_polls_open() + timedelta(hours=6)).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "roster_freeze_at": None,
         "auto_reveal_after_hours": 24,
     },

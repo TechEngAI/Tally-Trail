@@ -4,7 +4,7 @@ Reused by later tasks.
 """
 
 import secrets
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from functools import lru_cache
 from typing import Any, Literal
 
@@ -19,7 +19,11 @@ from tests.db import get_sessionmaker
 
 DEFAULT_PASSWORD = "correct horse battery staple"  # noqa: S105 (test value)
 DEFAULT_PIN = "482913"
-POLLS_OPEN = datetime(2026, 12, 14, 7, 30, tzinfo=UTC)
+
+
+def future_polls_open(days: int = 30) -> datetime:
+    """07:30 UTC, `days` from now: an election that has not reached its roster freeze."""
+    return (utcnow() + timedelta(days=days)).replace(hour=7, minute=30, second=0, microsecond=0)
 
 
 @lru_cache
@@ -85,14 +89,16 @@ ElectionPhaseName = Literal["BEFORE_FREEZE", "FROZEN", "POLLING", "CLOSED"]
 
 
 async def make_election(
-    polls_open_at: datetime = POLLS_OPEN,
+    polls_open_at: datetime | None = None,
     hours_open: int = 6,
     freeze_hours_before: int = 48,
     name: str = "Demo Governorship Election 2026",
     phase: ElectionPhaseName | None = None,
 ) -> Election:
-    """An election at fixed times, or, with `phase`, times around utcnow() so that the election
-    is in that phase now (each boundary at least an hour away)."""
+    """An election 30 days ahead (or at `polls_open_at`), or, with `phase`, times around utcnow()
+    so that the election is in that phase now (each boundary at least an hour away)."""
+    if polls_open_at is None:
+        polls_open_at = future_polls_open()
     if phase is not None:
         now = utcnow()
         open_offset = {
