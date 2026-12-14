@@ -275,7 +275,8 @@ async def _checked_create(
                 capture.election_id, capture.pu_id, upload_id, checked.content_type
             )
             await storage.write_image(path, request.image)
-            is_late = await uploads_repo.unit_closed(
+            # Late: the unit is already closed or revealed (contract v1.8 §8).
+            is_late = await uploads_repo.unit_closed_or_revealed(
                 session, election_id=capture.election_id, pu_id=capture.pu_id
             )
             source = source_role(principal)

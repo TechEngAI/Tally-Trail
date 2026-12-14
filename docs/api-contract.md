@@ -1,6 +1,8 @@
-# TallyTrail API contract v1.7
+# TallyTrail API contract v1.8
 
 Status: approved for build, 14 Dec 2026.
+
+Changes in v1.8: an upload is late if its unit is already closed **or revealed** (§8).
 
 Changes in v1.7: automatic reveal covers only units with at least one upload (§9).
 
@@ -592,7 +594,8 @@ Server checks, in this order (first failure wins):
 9. Same `client_capture_id` from this user already accepted → return **200** with the original
    response (idempotent retry). Same image hash already uploaded **for this unit** → `DUPLICATE_IMAGE`.
 
-Then: store image, compute perceptual hash, set `is_late` if the unit is already closed, create the
+Then: store image, compute perceptual hash, set `is_late` if the unit is already closed or revealed (including an
+automatic reveal), create the
 upload with status `QUEUED`, append ledger `UPLOAD`, sign the receipt, enqueue job `EXTRACT`.
 
 201

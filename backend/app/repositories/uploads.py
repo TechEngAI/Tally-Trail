@@ -9,7 +9,7 @@ Two documented exceptions to org scoping:
 import uuid
 from typing import Any
 
-from sqlalchemy import exists, func, select
+from sqlalchemy import exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.pagination import Cursor, apply_keyset
@@ -51,13 +51,16 @@ async def image_taken_for_unit(
     return bool(result.scalar())
 
 
-async def unit_closed(session: AsyncSession, *, election_id: uuid.UUID, pu_id: str) -> bool:
+async def unit_closed_or_revealed(
+    session: AsyncSession, *, election_id: uuid.UUID, pu_id: str
+) -> bool:
+    """True when the unit is closed or revealed, automatic reveals included (contract v1.8 §8)."""
     result = await session.execute(
         select(
             exists().where(
                 UnitClosure.election_id == election_id,
                 UnitClosure.pu_id == pu_id,
-                UnitClosure.closed_at.is_not(None),
+                or_(UnitClosure.closed_at.is_not(None), UnitClosure.revealed_at.is_not(None)),
             )
         )
     )

@@ -428,6 +428,25 @@ async def test_upload_after_closure_is_late(
     assert entry.payload["is_late"] is True
 
 
+async def test_upload_after_automatic_reveal_is_late(
+    client: AsyncClient, officer: Officer, election: Election
+) -> None:
+    # Auto-revealed: revealed_at set, never closed by an officer (contract v1.8 §8).
+    async with get_sessionmaker()() as session, session.begin():
+        session.add(
+            UnitClosure(election_id=election.id, pu_id=PU, revealed_at=utcnow(), auto_revealed=True)
+        )
+    body = await upload_ok(client, officer)
+    assert body["upload"]["is_late"] is True
+    (entry,) = await ledger("UPLOAD")
+    assert entry.payload["is_late"] is True
+
+
+async def test_upload_before_closure_is_not_late(client: AsyncClient, officer: Officer) -> None:
+    body = await upload_ok(client, officer)
+    assert body["upload"]["is_late"] is False
+
+
 async def test_signature_independent_of_key_order_and_whitespace(
     client: AsyncClient, officer: Officer
 ) -> None:
