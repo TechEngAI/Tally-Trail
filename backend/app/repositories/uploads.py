@@ -109,7 +109,7 @@ async def flags(session: AsyncSession, *, org_id: uuid.UUID, upload_id: uuid.UUI
         select(Flag)
         .join(Upload, Flag.upload_id == Upload.id)
         .where(Upload.id == upload_id, Upload.org_id == org_id)
-        .order_by(Flag.created_at, Flag.id)
+        .order_by(Flag.created_at, Flag.check_code, Flag.id)
     )
     return list(result.scalars())
 

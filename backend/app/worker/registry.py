@@ -66,4 +66,7 @@ def get_failure_hook(kind: str) -> FailureHook | None:
 
 def load_handlers() -> None:
     """Import the modules that register handlers. Feature tasks add their imports here."""
-    from app.worker.handlers import extract  # noqa: F401  (BE-12: EXTRACT)
+    from app.worker.handlers import (
+        extract,  # noqa: F401  (BE-12: EXTRACT)
+        run_checks,  # noqa: F401  (BE-13: RUN_CHECKS)
+    )
