@@ -1,6 +1,6 @@
 -- TallyTrail database schema (PostgreSQL 16)
 -- Team Prime Logic, #AI4Elections Hackathon, Track 2
--- v1.4, 13 Dec 2026. Matches docs/api-contract.md v1.0. Synthetic data only.
+-- v1.5, 13 Dec 2026. Matches docs/api-contract.md v1.0. Synthetic data only.
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
@@ -240,6 +240,18 @@ CREATE TABLE closure_confirmations (
     PRIMARY KEY (election_id, pu_id, user_id)
 );
 
+-- Derived per-unit result of the last comparison (a cache, rebuilt by the COMPARE_UNIT job; not evidence)
+CREATE TABLE unit_summaries (
+    election_id     uuid NOT NULL REFERENCES elections(id),
+    pu_id           text NOT NULL REFERENCES polling_units(pu_id),
+    status          text NOT NULL CHECK (status IN ('CONSISTENT_OBSERVED','CONSISTENT_NOT_OBSERVED','DISCREPANCY','SINGLE_SOURCE')),
+    witness_count   smallint NOT NULL CHECK (witness_count BETWEEN 0 AND 3),
+    agreeing_roles  text[] NOT NULL,
+    flag_count      integer NOT NULL CHECK (flag_count >= 0),
+    computed_at     timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (election_id, pu_id)
+);
+
 -- ---------------------------------------------------------------
 -- Flags
 -- ---------------------------------------------------------------
@@ -304,6 +316,8 @@ CREATE TABLE ledger_entries (
     server_sig      text NOT NULL,       -- server Ed25519 signature over entry_hash (hex string bytes)
     created_at      timestamptz NOT NULL DEFAULT now()
 );
+
+CREATE INDEX ledger_entries_pu_idx ON ledger_entries ((payload->>'pu_id'));
 
 CREATE TABLE merkle_roots (
     id            bigserial PRIMARY KEY,
